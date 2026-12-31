@@ -23,7 +23,7 @@
 3. **Важно:** в свойствах экземпляра выбери точную версию Horizon:  
    **`nightly-2026-12-28-a397cae`** (Minecraft **`26.4.1`**).  
    *(На других сборках Horizon WASM-моды могут не загрузиться.)*
-4. Запусти игру → **«Играть в Долину»** → выбери мир **«Долина»** *(не «Пустой мир»)*.
+4. Запусти игру → **«Продолжить»** (или **«Новая игра»**, чтобы начать с чистого листа) → выбери **«Долина»**.
 
 ---
 
@@ -72,4 +72,4 @@
 
 - Download `vale.mrpack` from [Releases](https://github.com/ryuhmanov-m/vale-rpg/releases/latest)
 - Import into Horizon Launcher and select version **`nightly-2026-12-28-a397cae`** (Minecraft `26.4.1`)
-- Launch and open the pre-built world **«Долина»**
+- Launch → **«Продолжить»** (or **«Новая игра»**) → open **«Долина»**
