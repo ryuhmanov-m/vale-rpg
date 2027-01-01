@@ -1,0 +1,52 @@
+{
+  "включено": "false — вещи на земле рисует сама игра",
+  "enabled": true,
+
+  "далеко": "дальше стольких блоков от камеры вещь не кувыркается, а сразу лежит, и от стопки видна одна штука",
+  "far": 32,
+
+  "полёт": "turn — градусов на блок пути, но не больше turn_max за такт; settle — за сколько тактов вещь укладывается; hop — высота отскока на единицу скорости падения, не выше hop_max блока",
+  "turn": 70,
+  "turn_max": 24,
+  "settle": 7,
+  "hop": 0.45,
+  "hop_max": 0.22,
+
+  "размер": "сторона картинки в блоках. Сначала size отсюда, потом хват из moves/held той же вещи, иначе item; block — ребро блока. thin — толщина плоской вещи, доля точки",
+  "item": 0.55,
+  "block": 0.4,
+  "thin": 0.5,
+  "size": {"*:coin": 0.34, "*_nugget": 0.34, "*bow*": 0.9, "*sword": 0.95, "*axe": 0.9, "*shovel": 0.9, "*hoe": 0.9, "*spear": 1.1, "*trident": 1.1, "*staff*": 1.13, "*stick": 0.7},
+  "длинные": "лежат картинкой наискось: у них важны концы, чтобы не проваливались в ступени",
+  "long": ["*sword*", "*axe*", "*shovel", "*hoe", "*staff*", "*dagger*", "*spear*", "*trident", "*bow*", "*stick", "*bone", "*arrow"],
+  "сдвиг": "насколько модель вынесена вперёд от середины, доля стороны",
+  "shift": {"*:shield_*": 0.096},
+
+  "стопка": "сколько штук видно самое большее; heap — для мелочи",
+  "pile": 5,
+  "heap_pile": 16,
+  "heap": ["*:coin", "*_nugget", "*seeds", "*arrow"],
+
+  "звук": "volume 0 — тихо; hear — слышно не дальше; pause — тактов между звуками всех вещей. what — первое подходящее: вещь, звук, высота с разбросом ±0.1. Блоки звучат как блоки",
+  "volume": 0.4,
+  "hear": 14,
+  "pause": 2,
+  "what": [
+    ["*:coin", "minecraft:block.chain.hit", 1.7],
+    ["*nugget", "minecraft:block.chain.hit", 1.6],
+    ["*shield*", "minecraft:block.wood.hit", 0.8],
+    ["*sword*", "minecraft:block.chain.place", 0.9],
+    ["*dagger*", "minecraft:block.chain.place", 1.2],
+    ["*axe*", "minecraft:block.chain.place", 0.75],
+    ["*ingot", "minecraft:block.chain.place", 0.8],
+    ["*staff*", "minecraft:block.wood.hit", 1.1],
+    ["*bow*", "minecraft:block.wood.hit", 1.2],
+    ["*stick", "minecraft:block.wood.hit", 1.4],
+    ["*bone*", "minecraft:block.bone_block.hit", 1.2],
+    ["*potion*", "minecraft:block.glass.hit", 1.5],
+    ["*bottle*", "minecraft:block.glass.hit", 1.4],
+    ["*plate_*", "minecraft:block.chain.place", 0.7],
+    ["*guard_*", "minecraft:block.chain.place", 0.8],
+    ["*", "minecraft:block.wool.hit", 1.1]
+  ]
+}

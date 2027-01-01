@@ -1,0 +1,5 @@
+{"length": 1.4, "loop": true, "blend": 0.14, "first": "guard_shield", "feet": {"wide": -0.2, "front": -1.2, "back": 1.4, "high": 9.9, "push": 1.5, "stumble": 1.0}, "sway": 1.6, "keys": [
+  {"t": 0.0, "torso": [19.0, 22.0, -3.0], "head": [15.0, 8.0, 5.0], "right_arm": [35.7, -51.9, 7.7], "right_elbow": 118.29, "right_item": [-57.9, 15.0, 16.1], "left_arm": [-78.0, 46.0, 0.0], "left_elbow": 66.0, "left_item": [0.0, 0.0, 0.0], "grip": [0.0, 2.0], "aim": 0.3},
+  {"t": 0.7, "torso": [20.5, 21.0, -3.0], "head": [15.0, 8.0, 5.0], "right_arm": [35.8, -53.7, 9.3], "right_elbow": 116.91, "right_item": [-61.6, 16.6, 18.0], "left_arm": [-78.0, 46.0, 0.0], "left_elbow": 66.0, "left_item": [0.0, 0.0, 0.0], "grip": [0.0, 2.0], "aim": 0.3},
+  {"t": 1.4, "torso": [19.0, 22.0, -3.0], "head": [15.0, 8.0, 5.0], "right_arm": [35.7, -51.9, 7.7], "right_elbow": 118.29, "right_item": [-57.9, 15.0, 16.1], "left_arm": [-78.0, 46.0, 0.0], "left_elbow": 66.0, "left_item": [0.0, 0.0, 0.0], "grip": [0.0, 2.0], "aim": 0.3}
+]}

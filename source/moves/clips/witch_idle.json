@@ -1,0 +1,8 @@
+{"length": 5.24, "loop": true, "keys": [
+  {"t": 0, "right_arm": [-19, -4, 9], "right_elbow": 46, "left_arm": [-12, 4, -7], "left_elbow": 30},
+  {"t": 1.15, "right_arm": [-22, -4, 10], "right_elbow": 52, "left_arm": [-10, 4, -7], "left_elbow": 28},
+  {"t": 1.86, "right_arm": [-21, -3, 10], "right_elbow": 54, "left_arm": [-11, 3, -8], "left_elbow": 29},
+  {"t": 3.38, "right_arm": [-16, -3, 8], "right_elbow": 42, "left_arm": [-14, 4, -8], "left_elbow": 34},
+  {"t": 4.1, "right_arm": [-17, -4, 8], "right_elbow": 41, "left_arm": [-13, 4, -7], "left_elbow": 33},
+  {"t": 5.24, "right_arm": [-19, -4, 9], "right_elbow": 46, "left_arm": [-12, 4, -7], "left_elbow": 30}
+]}

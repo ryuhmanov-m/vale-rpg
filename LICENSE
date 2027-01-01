@@ -1,0 +1,57 @@
+The Vale Licence 1.1
+SPDX-License-Identifier: LicenseRef-Vale-1.1
+
+Copyright (c) 2026–2027 ryuhmanov-m
+
+Scope
+
+This licence covers the original code, world, characters, stories, dialogue,
+artwork, sounds and other original materials of The Vale (Долина) that the
+author has released under these terms. It does not grant access to private
+work or rights in other works by the author. Rights not granted below are
+reserved. Third-party components keep their own licences.
+
+Personal use and study
+
+You may download, copy, inspect, build, test, play and modify the released
+materials for your own personal, non-commercial use. You may share links
+to the official downloads, publish reviews, post screenshots, stream gameplay
+and share your own gameplay recordings.
+
+You may report issues and submit suggestions and patches to the official
+project. You may use the viewing, copying and forking features provided by
+GitHub under its terms of service. Keep the author credit and licence notices
+with copies. Nothing here requires you to share a personal change.
+
+Other uses
+
+Except as permitted here, by law or by applicable third-party terms, you must
+obtain permission from the author before selling the game, redistributing the
+game or a modified edition, or reusing the original code, world, characters,
+writing, art or audio in another project. This licence does not grant any
+right to present an unofficial version as an official release.
+
+Written permission for the Horizon registry
+
+When the author submits a release to the Horizon registry, the Horizon
+project may review its source, test it, list it, and host, mirror and distribute
+the unmodified player package free of charge in the registry and launcher.
+The project may show the submitted description, icon and screenshots and
+retain verification copies. Keep the credit and notices with the release
+or its accompanying listing. This grant covers only the submitted release.
+
+Third-party rights
+
+Horizon is a separate project. The Horizon mod API and its use are covered
+by the GNU Lesser General Public License, version 3 or later. Nothing above
+limits rights under that licence. You may modify the LGPL-covered parts,
+recombine or relink this application with modified versions of those parts,
+install and run the resulting work, and reverse engineer the combined work
+to debug those modifications. See THIRD_PARTY.md and LICENSES/ for notices,
+sources and licences. Minecraft and other third-party rights are unaffected.
+
+To the extent permitted by law this work is provided as is, without warranty.
+
+Official project and permission requests
+https://github.com/ryuhmanov-m/vale-rpg
+https://github.com/ryuhmanov-m/vale-rpg/issues

@@ -1,0 +1,6 @@
+{"length": 0.32, "blend": 0.035, "add": true, "keys": [
+  {"t": 0, "off_hand": [0,0,0], "off_blade": [0,0,0]},
+  {"t": 0.085, "off_hand": [3,2,5.5], "off_blade": [-4,-10,5]},
+  {"t": 0.16, "off_hand": [2,1.5,4], "off_blade": [-2,-7,4]},
+  {"t": 0.32, "off_hand": [0,0,0], "off_blade": [0,0,0]}
+]}

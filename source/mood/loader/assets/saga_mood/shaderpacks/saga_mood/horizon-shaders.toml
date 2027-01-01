@@ -1,0 +1,174 @@
+schema = 1
+id = "saga_mood"
+name = "Поздняя осень"
+version = "0.1.0"
+api = "0.2"
+post_opaque = true
+description = "Бледное низкое солнце, туман в низинах, тёплые окна. Сила желтизны, мрачности и тумана настраивается."
+authors = ["Saga"]
+shared = ["common.wgsl"]
+
+[frame]
+antialiasing = "engine"
+
+[sky]
+file = "sky.wgsl"
+name = "Небо"
+clouds = false
+sun = false
+moon = false
+stars = false
+scale = 0.25
+sun_path_rotation = 32.0
+
+# <surface>
+[material]
+file = "blocks.wgsl"
+files = ["light.wgsl"]
+name = "Блоки"
+
+[entity]
+file = "entity.wgsl"
+files = ["light.wgsl"]
+name = "Люди и вещи"
+hand = "scene"
+
+[[entity_materials]]
+id = 1
+items = ["minecraft:torch", "minecraft:lantern", "common:lantern"]
+# </surface>
+
+[weather]
+file = "rain.wgsl"
+name = "Дождь"
+
+# <shadows>
+[shadow]
+option = "shadows"
+resolution = 1024
+resolution_option = "shadow_resolution"
+distance = 48.0
+entities_option = "mob_shadows"
+# </shadows>
+
+# <glow>
+[[post]]
+file = "glow_wide.wgsl"
+name = "Свечение, поиск"
+output = "glow_a"
+scale = 0.25
+option = "glow_on"
+
+[[post]]
+file = "glow_tall.wgsl"
+name = "Свечение, размытие"
+output = "glow_b"
+scale = 0.25
+option = "glow_on"
+
+# </glow>
+[[post]]
+file = "air.wgsl"
+name = "Дымка и туман"
+
+[tonemap]
+file = "grade.wgsl"
+name = "Цвет"
+
+# ---------- Что крутить ----------
+
+[[options]]
+id = "warmth"
+name = "Желтизна"
+description = "Насколько жёлтым выглядит дневной свет. 0 — обычный белый."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "gloom"
+name = "Мрачность"
+description = "Насколько пасмурно и приглушённо. 0 — ясный день и живые цвета."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "mist"
+name = "Туман"
+description = "Усиливает туман в низинах и у воды. Дальняя дымка остаётся всегда, ночью она гуще."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+
+# <glow>
+[[options]]
+id = "glow"
+name = "Свечение огней"
+description = "Мягкий ореол у огня, фонарей и чар. Чтобы ускорить игру, отключи его в разделе «Быстрота»."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+
+# </glow>
+[[options]]
+id = "night"
+name = "Светлота ночи"
+description = "Насколько хорошо видно ночью без огня."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+
+# <shadows>
+[[options]]
+id = "shadows"
+name = "Тени от солнца"
+description = "Самое тяжёлое в наборе. Выключи первым, если игра идёт рывками."
+type = "bool"
+default = true
+
+[[options]]
+id = "shadow_resolution"
+name = "Чёткость теней"
+type = "choice"
+values = ["1024", "2048", "4096"]
+default = "1024"
+
+[[options]]
+id = "mob_shadows"
+name = "Тени людей и зверей"
+type = "bool"
+default = true
+
+# </shadows>
+# <glow>
+[[options]]
+id = "glow_on"
+name = "Считать свечение"
+description = "Выключает ореолы совсем: чуть быстрее."
+type = "bool"
+default = true
+
+# </glow>
+[[pages]]
+id = "main"
+name = "Поздняя осень"
+items = ["warmth", "gloom", "mist", "glow", "night", "page:speed"]
+
+[[pages]]
+id = "speed"
+name = "Быстрота"
+items = ["shadows", "shadow_resolution", "mob_shadows", "glow_on"]
+
+[budget]
+gpu_ms = 3.0

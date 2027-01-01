@@ -1,0 +1,13 @@
+id = "saga_camera"
+name = "Saga: камера"
+version = "0.1.0"
+description = "Камера за плечом: честный прицел, стены, смена плеча и расстояния."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "048dfe8cf5714dae8132a02146ae8d8e9aa2aef07112af6bdec843bc6c92a0f0a0e07ecd4a6250426900e02a609f3045aa847818b9e22d9fe8bf35a92e01e716"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

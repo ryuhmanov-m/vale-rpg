@@ -1,0 +1,1232 @@
+{
+  "направления": "удар зависит от движения; false — всегда как стоя",
+  "directions": true,
+  "защита на F": "false — клавиша F ничего не делает, щит остаётся на правой кнопке",
+  "guard_key": true,
+  "отбой": "Такты от поднятия защиты по ступеням умения, время после опускания до нового окна, предел поправки на связь и время, на которое сбит противник.",
+  "parry": {
+    "window": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "rearm": 10,
+    "slack": 2,
+    "stagger": 20
+  },
+  "пара": "heavy — доля урона второго клинка сверх основного, left — сила левой в чередовании, dps — темп урона связки относительно одного клинка",
+  "pair": {
+    "heavy": 0.2,
+    "left": 0.88,
+    "dps": 1.15
+  },
+  "вещи в руке": "thin — толщина, доля одной точки картинки, для обоих видов; eyes — первое лицо: away — насколько руки дальше, чем записано в движениях, size — во сколько раз меньше оружие, shield — щит, arm — сама рука; out — на сколько точек рукоять выступает из кулака; flat — блоки, которые в руке плоские",
+  "thin": 0.3,
+  "eyes": {
+    "away": 7.5,
+    "size": 1.0,
+    "shield": 0.72,
+    "arm": 1.0,
+    "out": 0.0
+  },
+  "flat": [
+    "*torch"
+  ],
+  "классы": "что в руке: первое подходящее. two — двуручное: на сколько точек левая рука ниже правой; time и damage — поправка ко времени и урону вещи; skill — от какого мастерства зависит стиль (свойство saga_moves:<имя>, 0–3); blows — изменения общих ударов по полям; right use — тяжёлый удар в приседе левой кнопкой; learn — своё для ступеней 0, 1, 2, 3, чего нет — берётся общее",
+  "classes": {
+    "dagger": {
+      "skill": "blade",
+      "guard": "guard_dagger",
+      "match": [
+        "*dagger*",
+        "*knife*",
+        "*sickle*"
+      ],
+      "first": "rest_dagger",
+      "reach": -0.6,
+      "ready": "ready_dagger",
+      "carry": "carry",
+      "blade": [
+        2,
+        11
+      ],
+      "size": 0.72,
+      "light": {
+        "stand": [
+          "dagger_1",
+          "dagger_2"
+        ],
+        "forward": [
+          "dagger_2"
+        ],
+        "left": [
+          "dagger_1"
+        ],
+        "right": [
+          "dagger_right"
+        ],
+        "back": []
+      },
+      "heavy": {
+        "stand": [
+          "dagger_heavy"
+        ]
+      },
+      "learn": [
+        {
+          "shield": "guard_shield_0",
+          "light": {
+            "stand": [
+              "dagger_1"
+            ]
+          }
+        }
+      ],
+      "blows": {
+        "light": {
+          "stand": {
+            "arc": 50,
+            "reach": 0.0
+          },
+          "forward": {
+            "arc": 26,
+            "reach": 0.55,
+            "step": 0.25
+          },
+          "left": {
+            "arc": 64,
+            "targets": 2,
+            "reach": 0.0,
+            "rest": 0.55
+          },
+          "right": {
+            "arc": 64,
+            "targets": 2,
+            "reach": 0.0,
+            "rest": 0.55
+          },
+          "back": {
+            "arc": 46,
+            "reach": 0.0
+          }
+        },
+        "heavy": {
+          "stand": {
+            "arc": 36,
+            "reach": 0.15,
+            "push": 0.18,
+            "step": 0.15
+          },
+          "forward": {
+            "arc": 24,
+            "reach": 0.85,
+            "push": 0.22,
+            "step": 0.4
+          },
+          "left": {
+            "arc": 42,
+            "targets": 1,
+            "reach": 0.0,
+            "push": 0.16
+          },
+          "right": {
+            "arc": 42,
+            "targets": 1,
+            "reach": 0.0,
+            "push": 0.16
+          },
+          "back": {
+            "arc": 36,
+            "reach": 0.0,
+            "push": 0.18
+          }
+        }
+      }
+    },
+    "greatsword": {
+      "skill": "blade",
+      "match": [
+        "*greatsword*",
+        "*twohand*"
+      ],
+      "first": "rest_sword",
+      "ready": "ready",
+      "carry": "carry",
+      "blade": [
+        3,
+        21
+      ],
+      "size": 1.32,
+      "light": {
+        "stand": [
+          "sword_1",
+          "sword_2",
+          "sword_3"
+        ],
+        "forward": [
+          "sword_thrust"
+        ],
+        "left": [
+          "sword_left"
+        ],
+        "right": [
+          "sword_right"
+        ],
+        "back": []
+      },
+      "heavy": {
+        "stand": [
+          "heavy_chop"
+        ],
+        "forward": [
+          "heavy_thrust"
+        ],
+        "left": [
+          "heavy_left"
+        ],
+        "right": [
+          "heavy_right"
+        ],
+        "back": []
+      },
+      "learn": [
+        {
+          "first": "rest_raw",
+          "ready": "ready_0",
+          "carry": "carry_0",
+          "guard": "guard_0",
+          "shield": "guard_shield_0",
+          "light": {
+            "stand": [
+              "raw_side"
+            ],
+            "forward": [
+              "raw_chop"
+            ],
+            "left": [
+              "raw_left"
+            ],
+            "right": [
+              "raw_right"
+            ]
+          },
+          "heavy": {
+            "stand": [
+              "raw_big"
+            ],
+            "forward": [
+              "raw_big"
+            ],
+            "left": [
+              "raw_big_left"
+            ],
+            "right": [
+              "raw_big_right"
+            ]
+          }
+        },
+        {
+          "first": "rest_learn",
+          "ready": "ready_1",
+          "carry": "carry_1",
+          "guard": "guard_1",
+          "light": {
+            "stand": [
+              "learn_1",
+              "learn_2"
+            ],
+            "forward": [
+              "learn_thrust"
+            ],
+            "left": [
+              "learn_left"
+            ],
+            "right": [
+              "learn_right"
+            ]
+          },
+          "heavy": {
+            "stand": [
+              "learn_chop"
+            ],
+            "forward": [
+              "learn_big_thrust"
+            ],
+            "left": [
+              "learn_big_left"
+            ],
+            "right": [
+              "learn_big_right"
+            ]
+          }
+        },
+        {},
+        {
+          "first": "rest_fine",
+          "ready": "ready_3",
+          "carry": "carry_3",
+          "guard": "guard_3",
+          "light": {
+            "stand": [
+              "fine_1",
+              "fine_2",
+              "fine_3",
+              "fine_4"
+            ],
+            "forward": [
+              "fine_thrust"
+            ],
+            "left": [
+              "fine_left"
+            ],
+            "right": [
+              "fine_right"
+            ]
+          },
+          "heavy": {
+            "stand": [
+              "fine_chop"
+            ],
+            "forward": [
+              "fine_big_thrust"
+            ],
+            "left": [
+              "fine_big_left"
+            ],
+            "right": [
+              "fine_big_right"
+            ]
+          }
+        }
+      ],
+      "two": 4.8,
+      "reach": 0.45
+    },
+    "sword": {
+      "skill": "blade",
+      "match": [
+        "*sword*",
+        "*blade*"
+      ],
+      "first": "rest_sword",
+      "ready": "ready",
+      "carry": "carry",
+      "blade": [
+        3,
+        19
+      ],
+      "size": 1.05,
+      "light": {
+        "stand": [
+          "sword_1",
+          "sword_2",
+          "sword_3"
+        ],
+        "forward": [
+          "sword_thrust"
+        ],
+        "left": [
+          "sword_left"
+        ],
+        "right": [
+          "sword_right"
+        ],
+        "back": []
+      },
+      "heavy": {
+        "stand": [
+          "heavy_chop"
+        ],
+        "forward": [
+          "heavy_thrust"
+        ],
+        "left": [
+          "heavy_left"
+        ],
+        "right": [
+          "heavy_right"
+        ],
+        "back": []
+      },
+      "learn": [
+        {
+          "first": "rest_raw",
+          "ready": "ready_0",
+          "carry": "carry_0",
+          "guard": "guard_0",
+          "shield": "guard_shield_0",
+          "light": {
+            "stand": [
+              "raw_side"
+            ],
+            "forward": [
+              "raw_chop"
+            ],
+            "left": [
+              "raw_left"
+            ],
+            "right": [
+              "raw_right"
+            ]
+          },
+          "heavy": {
+            "stand": [
+              "raw_big"
+            ],
+            "forward": [
+              "raw_big"
+            ],
+            "left": [
+              "raw_big_left"
+            ],
+            "right": [
+              "raw_big_right"
+            ]
+          }
+        },
+        {
+          "first": "rest_learn",
+          "ready": "ready_1",
+          "carry": "carry_1",
+          "guard": "guard_1",
+          "light": {
+            "stand": [
+              "learn_1",
+              "learn_2"
+            ],
+            "forward": [
+              "learn_thrust"
+            ],
+            "left": [
+              "learn_left"
+            ],
+            "right": [
+              "learn_right"
+            ]
+          },
+          "heavy": {
+            "stand": [
+              "learn_chop"
+            ],
+            "forward": [
+              "learn_big_thrust"
+            ],
+            "left": [
+              "learn_big_left"
+            ],
+            "right": [
+              "learn_big_right"
+            ]
+          }
+        },
+        {},
+        {
+          "first": "rest_fine",
+          "ready": "ready_3",
+          "carry": "carry_3",
+          "guard": "guard_3",
+          "light": {
+            "stand": [
+              "fine_1",
+              "fine_2",
+              "fine_3",
+              "fine_4"
+            ],
+            "forward": [
+              "fine_thrust"
+            ],
+            "left": [
+              "fine_left"
+            ],
+            "right": [
+              "fine_right"
+            ]
+          },
+          "heavy": {
+            "stand": [
+              "fine_chop"
+            ],
+            "forward": [
+              "fine_big_thrust"
+            ],
+            "left": [
+              "fine_big_left"
+            ],
+            "right": [
+              "fine_big_right"
+            ]
+          }
+        }
+      ]
+    },
+    "axe": {
+      "skill": "blade",
+      "two": 4.3,
+      "guard": "guard_axe",
+      "match": [
+        "*_axe",
+        "*axe_*",
+        "*mace*",
+        "*hammer*",
+        "*club*",
+        "*:pickaxe",
+        "*:shovel"
+      ],
+      "first": "rest_axe",
+      "ready": "ready_axe",
+      "carry": "carry_axe",
+      "blade": [
+        9,
+        18
+      ],
+      "size": 1.05,
+      "blows": {
+        "light": {
+          "stand": {
+            "arc": 76,
+            "reach": 0.0,
+            "push": 0.16,
+            "step": 0.1
+          },
+          "forward": {
+            "arc": 54,
+            "reach": 0.35,
+            "push": 0.28,
+            "step": 0.28
+          },
+          "left": {
+            "arc": 125,
+            "targets": 3,
+            "reach": 0.1,
+            "push": 0.18,
+            "step": 0.08
+          },
+          "right": {
+            "arc": 125,
+            "targets": 3,
+            "reach": 0.1,
+            "push": 0.18,
+            "step": 0.08
+          },
+          "back": {
+            "arc": 76,
+            "reach": 0.0,
+            "push": 0.2
+          }
+        },
+        "heavy": {
+          "stand": {
+            "arc": 68,
+            "reach": 0.2,
+            "push": 0.78,
+            "step": 0.35
+          },
+          "forward": {
+            "arc": 50,
+            "reach": 0.55,
+            "push": 0.85,
+            "step": 0.62
+          },
+          "left": {
+            "arc": 145,
+            "targets": 4,
+            "reach": 0.15,
+            "push": 0.6,
+            "step": 0.18
+          },
+          "right": {
+            "arc": 145,
+            "targets": 4,
+            "reach": 0.15,
+            "push": 0.6,
+            "step": 0.18
+          },
+          "back": {
+            "arc": 68,
+            "reach": 0.1,
+            "push": 0.7
+          }
+        }
+      },
+      "light": {
+        "stand": [
+          "axe_1",
+          "axe_2"
+        ],
+        "forward": [
+          "axe_1"
+        ],
+        "left": [
+          "axe_left"
+        ],
+        "right": [
+          "axe_2"
+        ],
+        "back": []
+      },
+      "heavy": {
+        "stand": [
+          "axe_hard_down"
+        ],
+        "forward": [
+          "axe_hard_down"
+        ],
+        "left": [
+          "axe_hard_left"
+        ],
+        "right": [
+          "axe_hard_right"
+        ],
+        "back": []
+      },
+      "learn": [
+        {
+          "light": {
+            "stand": [
+              "axe_raw_left"
+            ],
+            "forward": [
+              "axe_raw_down"
+            ],
+            "left": [
+              "axe_raw_left_wide"
+            ],
+            "right": [
+              "axe_raw_right"
+            ],
+            "back": []
+          },
+          "heavy": {
+            "stand": [
+              "axe_raw_hard_down"
+            ],
+            "forward": [
+              "axe_raw_hard_down"
+            ],
+            "left": [
+              "axe_raw_hard_left"
+            ],
+            "right": [
+              "axe_raw_hard_right"
+            ],
+            "back": []
+          }
+        },
+        {
+          "light": {
+            "stand": [
+              "axe_learn_left",
+              "axe_learn_right"
+            ],
+            "forward": [
+              "axe_learn_down"
+            ],
+            "left": [
+              "axe_learn_left_wide"
+            ],
+            "right": [
+              "axe_learn_right_wide"
+            ],
+            "back": []
+          },
+          "heavy": {
+            "stand": [
+              "axe_learn_hard_down"
+            ],
+            "forward": [
+              "axe_learn_hard_down"
+            ],
+            "left": [
+              "axe_learn_hard_left"
+            ],
+            "right": [
+              "axe_learn_hard_right"
+            ],
+            "back": []
+          }
+        },
+        {},
+        {
+          "light": {
+            "stand": [
+              "axe_fine_left",
+              "axe_fine_right",
+              "axe_fine_down"
+            ],
+            "forward": [
+              "axe_fine_down"
+            ],
+            "left": [
+              "axe_fine_left_wide"
+            ],
+            "right": [
+              "axe_fine_right_wide"
+            ],
+            "back": []
+          },
+          "heavy": {
+            "stand": [
+              "axe_fine_hard_down"
+            ],
+            "forward": [
+              "axe_fine_hard_down"
+            ],
+            "left": [
+              "axe_fine_hard_left"
+            ],
+            "right": [
+              "axe_fine_hard_right"
+            ],
+            "back": []
+          }
+        }
+      ],
+      "reach": -0.1
+    },
+    "staff": {
+      "skill": "staff",
+      "guard": "guard_staff",
+      "match": [
+        "*staff*"
+      ],
+      "first": "rest_staff",
+      "reach": 0.55,
+      "ready": "ready_staff",
+      "carry": "carry_staff",
+      "blade": [
+        6,
+        20
+      ],
+      "size": 1.25,
+      "grip": 0.2,
+      "time": 2.6,
+      "damage": 2.6,
+      "right": "use",
+      "heavy": {
+        "stand": [
+          "staff_thrust"
+        ]
+      },
+      "blows": {
+        "light": {
+          "stand": {
+            "arc": 64,
+            "reach": 0.0
+          },
+          "forward": {
+            "arc": 30,
+            "reach": 0.6,
+            "step": 0.2
+          },
+          "left": {
+            "arc": 130,
+            "targets": 3,
+            "reach": 0.15
+          },
+          "right": {
+            "arc": 130,
+            "targets": 3,
+            "reach": 0.15
+          },
+          "back": {
+            "arc": 64,
+            "reach": 0.0
+          }
+        },
+        "heavy": {
+          "stand": {
+            "arc": 32,
+            "reach": 0.75,
+            "push": 0.62,
+            "step": 0.35
+          },
+          "forward": {
+            "arc": 26,
+            "reach": 1.0,
+            "push": 0.68,
+            "step": 0.55
+          },
+          "left": {
+            "arc": 44,
+            "targets": 1,
+            "reach": 0.55,
+            "push": 0.55
+          },
+          "right": {
+            "arc": 44,
+            "targets": 1,
+            "reach": 0.55,
+            "push": 0.55
+          },
+          "back": {
+            "arc": 32,
+            "reach": 0.45,
+            "push": 0.6
+          }
+        }
+      },
+      "light": {
+        "stand": [
+          "staff_1",
+          "staff_2"
+        ],
+        "forward": [
+          "staff_2"
+        ],
+        "left": [
+          "staff_1"
+        ],
+        "right": [
+          "sword_right"
+        ],
+        "back": []
+      }
+    },
+    "spear": {
+      "skill": "blade",
+      "guard": "guard_staff",
+      "match": [
+        "*spear*"
+      ],
+      "first": "rest_staff",
+      "reach": 0.75,
+      "ready": "ready_staff",
+      "carry": "carry_staff",
+      "blade": [
+        6,
+        20
+      ],
+      "size": 1.25,
+      "grip": 0.2,
+      "heavy": {
+        "stand": [
+          "staff_thrust"
+        ]
+      },
+      "blows": {
+        "light": {
+          "stand": {
+            "arc": 38,
+            "reach": 0.0
+          },
+          "forward": {
+            "arc": 24,
+            "reach": 0.7,
+            "step": 0.25
+          },
+          "left": {
+            "arc": 78,
+            "targets": 2,
+            "reach": -0.15
+          },
+          "right": {
+            "arc": 78,
+            "targets": 2,
+            "reach": -0.15
+          },
+          "back": {
+            "arc": 38,
+            "reach": 0.0
+          }
+        },
+        "heavy": {
+          "stand": {
+            "arc": 28,
+            "reach": 0.85,
+            "push": 0.62,
+            "step": 0.35
+          },
+          "forward": {
+            "arc": 22,
+            "reach": 1.15,
+            "push": 0.76,
+            "step": 0.55
+          },
+          "left": {
+            "arc": 36,
+            "targets": 1,
+            "reach": 0.55,
+            "push": 0.55
+          },
+          "right": {
+            "arc": 36,
+            "targets": 1,
+            "reach": 0.55,
+            "push": 0.55
+          },
+          "back": {
+            "arc": 28,
+            "reach": 0.45,
+            "push": 0.6
+          }
+        }
+      },
+      "light": {
+        "stand": [
+          "staff_2",
+          "staff_1"
+        ],
+        "forward": [
+          "staff_2"
+        ],
+        "left": [
+          "staff_1"
+        ],
+        "right": [
+          "sword_right"
+        ],
+        "back": []
+      }
+    },
+    "fist": {
+      "match": [
+        ""
+      ],
+      "first": "rest_fist",
+      "reach": -0.95,
+      "ready": "ready_fist",
+      "carry": "",
+      "time": 1.9,
+      "damage": 1.9,
+      "blows": {
+        "light": {
+          "stand": {
+            "arc": 62,
+            "reach": 0.0
+          },
+          "forward": {
+            "arc": 34,
+            "reach": 0.3,
+            "step": 0.15
+          },
+          "left": {
+            "arc": 70,
+            "targets": 1,
+            "reach": 0.0
+          },
+          "right": {
+            "arc": 70,
+            "targets": 1,
+            "reach": 0.0
+          },
+          "back": {
+            "arc": 60,
+            "reach": 0.0
+          }
+        },
+        "heavy": {
+          "stand": {
+            "arc": 52,
+            "reach": 0.1,
+            "step": 0.18
+          },
+          "forward": {
+            "arc": 32,
+            "reach": 0.45,
+            "step": 0.35
+          },
+          "left": {
+            "arc": 66,
+            "targets": 1,
+            "reach": 0.0
+          },
+          "right": {
+            "arc": 66,
+            "targets": 1,
+            "reach": 0.0
+          },
+          "back": {
+            "arc": 52,
+            "reach": 0.0
+          }
+        }
+      },
+      "light": {
+        "stand": [
+          "fist_1",
+          "fist_2"
+        ],
+        "forward": [
+          "fist_2"
+        ],
+        "left": [
+          "fist_1"
+        ],
+        "right": [
+          "fist_2"
+        ],
+        "back": []
+      },
+      "heavy": {
+        "stand": [
+          "fist_heavy"
+        ],
+        "forward": [
+          "fist_heavy"
+        ],
+        "left": [
+          "fist_heavy"
+        ],
+        "right": [
+          "fist_heavy"
+        ],
+        "back": []
+      }
+    }
+  },
+  "чары": "вещи, которые лежат на ладони, а не в кулаке",
+  "palm": [
+    "saga:spell"
+  ],
+  "удары": "time — во сколько раз дольше отдыха вещи; reach — прибавка к дальности; arc — вся дуга в градусах; targets — скольких задевает; rest — доля урона по второму и дальше; push — отдача цели; step — шаг героя в блоках; slow — доля скорости во время удара; behind — урон в спину",
+  "blows": {
+    "light": {
+      "stand": {
+        "damage": 1.0,
+        "time": 1.0,
+        "reach": 0.0,
+        "arc": 80,
+        "targets": 1,
+        "push": 0.0,
+        "step": 0.0,
+        "slow": 0.75
+      },
+      "forward": {
+        "damage": 1.1,
+        "time": 1.15,
+        "reach": 0.75,
+        "arc": 36,
+        "targets": 1,
+        "push": 0.1,
+        "step": 0.0,
+        "slow": 0.85
+      },
+      "left": {
+        "damage": 0.85,
+        "time": 1.1,
+        "reach": 0.1,
+        "arc": 140,
+        "targets": 3,
+        "push": 0.0,
+        "step": 0.0,
+        "slow": 0.7,
+        "rest": 0.75
+      },
+      "right": {
+        "damage": 0.85,
+        "time": 1.1,
+        "reach": 0.1,
+        "arc": 140,
+        "targets": 3,
+        "push": 0.0,
+        "step": 0.0,
+        "slow": 0.7,
+        "rest": 0.75
+      },
+      "back": {
+        "damage": 0.9,
+        "time": 1.0,
+        "reach": 0.05,
+        "arc": 80,
+        "targets": 1,
+        "push": 0.1,
+        "step": 0.0,
+        "slow": 0.7
+      }
+    },
+    "heavy": {
+      "stand": {
+        "damage": 1.75,
+        "time": 1.8,
+        "reach": 0.15,
+        "arc": 60,
+        "targets": 1,
+        "push": 0.45,
+        "step": 0.2,
+        "slow": 0.35,
+        "behind": 1.4
+      },
+      "forward": {
+        "damage": 1.8,
+        "time": 1.95,
+        "reach": 1.05,
+        "arc": 32,
+        "targets": 1,
+        "push": 0.55,
+        "step": 0.5,
+        "slow": 0.6,
+        "behind": 1.4
+      },
+      "left": {
+        "damage": 1.4,
+        "time": 1.85,
+        "reach": 0.15,
+        "arc": 160,
+        "targets": 4,
+        "push": 0.35,
+        "step": 0.0,
+        "slow": 0.4,
+        "rest": 0.75,
+        "behind": 1.4
+      },
+      "right": {
+        "damage": 1.4,
+        "time": 1.85,
+        "reach": 0.15,
+        "arc": 160,
+        "targets": 4,
+        "push": 0.35,
+        "step": 0.0,
+        "slow": 0.4,
+        "rest": 0.75,
+        "behind": 1.4
+      },
+      "back": {
+        "damage": 1.6,
+        "time": 1.8,
+        "reach": 0.15,
+        "arc": 60,
+        "targets": 1,
+        "push": 0.45,
+        "step": 0.0,
+        "slow": 0.5,
+        "behind": 1.4
+      }
+    }
+  },
+  "chain": 0.5,
+  "мастерство": "ступени: неуч, ученик, боец, мастер; кому ступень не задана — боец. time — во сколько раз дольше удар; pause — секунд собраться после последнего удара связки; reach — прибавка к дальности; step — во сколько раз длиннее шаг в ударе; slow — во сколько раз быстрее ходьба во время удара. Урон от ступени здесь не зависит",
+  "mastery": [
+    {
+      "time": 1.2,
+      "pause": 0.1,
+      "reach": -0.1,
+      "step": 1.5,
+      "slow": 0.8
+    },
+    {
+      "time": 1.08,
+      "pause": 0.12,
+      "reach": 0.0,
+      "step": 1.0,
+      "slow": 0.9
+    },
+    {
+      "time": 1.0,
+      "pause": 0.0,
+      "reach": 0.0,
+      "step": 1.0,
+      "slow": 1.0
+    },
+    {
+      "time": 0.94,
+      "pause": 0.0,
+      "reach": 0.15,
+      "step": 1.2,
+      "slow": 1.2
+    }
+  ],
+  "защита": "take — какая доля урона проходит; arc — с какой стороны держит; slow — доля скорости; arrows — держит ли стрелы",
+  "guard": {
+    "shield": {
+      "clip": "guard_shield",
+      "take": 0.0,
+      "arc": 160,
+      "slow": 0.4,
+      "arrows": true
+    },
+    "weapon": {
+      "clip": "guard_weapon",
+      "take": 0.5,
+      "arc": 130,
+      "slow": 0.45,
+      "arrows": false
+    },
+    "fist": {
+      "clip": "guard_fist",
+      "take": 0.8,
+      "arc": 110,
+      "slow": 0.45,
+      "arrows": false
+    }
+  },
+  "правая кнопка сначала делает дело": "блоки, по которым правый щелчок — действие; к ним добавляются блоки из trigger touch",
+  "use_blocks": [
+    "common:*",
+    "*_door",
+    "*_trapdoor",
+    "*fence_gate",
+    "*_button",
+    "lever",
+    "*chest*",
+    "barrel",
+    "*shulker_box",
+    "*_bed",
+    "bell",
+    "*_table",
+    "crafting_table",
+    "*furnace",
+    "smoker",
+    "stonecutter",
+    "grindstone",
+    "loom",
+    "lectern",
+    "*anvil",
+    "brewing_stand",
+    "*cauldron",
+    "composter",
+    "*campfire",
+    "*_sign",
+    "jukebox",
+    "note_block",
+    "hopper",
+    "dispenser",
+    "dropper",
+    "beehive",
+    "bee_nest",
+    "*candle*",
+    "cake",
+    "flower_pot",
+    "potted_*",
+    "decorated_pot",
+    "respawn_anchor",
+    "sweet_berry_bush",
+    "cave_vines*",
+    "*_shelf",
+    "chiseled_bookshelf",
+    "repeater",
+    "comparator"
+  ],
+  "use_entities": [
+    "#common:people",
+    "villager",
+    "wandering_trader",
+    "*boat",
+    "*raft",
+    "*minecart",
+    "horse",
+    "donkey",
+    "mule",
+    "camel",
+    "llama",
+    "item_frame",
+    "glow_item_frame",
+    "armor_stand",
+    "painting",
+    "interaction",
+    "mannequin"
+  ],
+  "spare": [
+    "#common:people",
+    "villager",
+    "wandering_trader",
+    "item_frame",
+    "glow_item_frame",
+    "armor_stand",
+    "painting",
+    "leash_knot",
+    "interaction",
+    "mannequin"
+  ]
+}

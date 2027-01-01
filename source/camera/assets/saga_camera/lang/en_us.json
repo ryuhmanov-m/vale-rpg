@@ -1,0 +1,11 @@
+{
+  "key.category.saga_camera": "Camera",
+  "key.saga_camera.shoulder": "Switch shoulder",
+  "key.saga_camera.zoom": "Hold: wheel changes distance",
+  "key.saga_camera.closer": "Camera closer",
+  "key.saga_camera.farther": "Camera farther",
+  "setting.saga_camera.third": "Third-person view",
+  "setting.saga_camera.left": "Camera over the left shoulder",
+  "setting.saga_camera.distance": "Camera distance",
+  "setting.saga_camera.sway": "First-person view bobbing"
+}

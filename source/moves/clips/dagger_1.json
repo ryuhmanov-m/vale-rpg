@@ -1,0 +1,11 @@
+{"length": 0.44, "first": "knife_thrust", "blend": 0.05, "marks": {"hit": 0.15, "from": 0.10, "to": 0.21}, "feet": {"wide": 1.0, "front": -3.0, "back": 2.6, "high": 10.6, "push": 0.7, "stumble": 0}, "keys": [
+  {"t": 0.0, "torso": [10.0, 8.0, 0.5], "right_arm": [-34.0, -8.0, 16.0], "right_elbow": 68.0, "right_item": [48.0, 14.0, 4.0], "left_arm": [-32.0, 12.0, -14.0], "left_elbow": 64.0, "head": [0.5, 0.4, 0.2], "aim": 0.25, "grip": [0, 2]},
+  {"t": 0.04, "torso": [9.0, 14.0, 0.8], "right_arm": [-12.0, -10.0, 15.0], "right_elbow": 82.0, "right_item": [58.0, 4.0, 4.0], "left_arm": [-36.0, 16.0, -15.0], "left_elbow": 68.0, "head": [0.1, 0.6, 0.3], "aim": 0.25, "grip": [0, 2]},
+  {"t": 0.08, "torso": [9.5, 16.0, 1.0], "right_arm": [4.0, -10.0, 14.0], "right_elbow": 92.0, "right_item": [72.0, -6.0, 4.0], "left_arm": [-40.0, 18.0, -16.0], "left_elbow": 70.0, "head": [0.0, 0.7, 0.4], "aim": 0.28, "grip": [0, 2]},
+  {"t": 0.115, "torso": [13.5, -4.0, -0.5], "right_arm": [-40.0, 2.0, 10.0], "right_elbow": 50.0, "right_item": [72.0, -2.0, 4.0], "left_arm": [-8.0, 4.0, -16.0], "left_elbow": 58.0, "head": [1.2, -0.2, -0.2], "aim": 0.44, "grip": [0, 2]},
+  {"t": 0.15, "torso": [16.5, -12.0, -1.5], "right_arm": [-72.0, 8.0, 8.0], "right_elbow": 18.0, "right_item": [69.0, 0.0, 4.0], "left_arm": [24.0, -6.0, -17.0], "left_elbow": 44.0, "head": [2.4, -0.6, -0.6], "aim": 0.54, "grip": [0, 2]},
+  {"t": 0.19, "torso": [17.5, -14.0, -1.8], "right_arm": [-75.0, 9.5, 8.0], "right_elbow": 15.0, "right_item": [69.0, 0.5, 4.0], "left_arm": [28.0, -8.0, -17.0], "left_elbow": 41.0, "head": [2.7, -0.7, -0.7], "aim": 0.46, "grip": [0, 2]},
+  {"t": 0.26, "torso": [14.5, -7.0, -0.8], "right_arm": [-56.0, -1.0, 12.0], "right_elbow": 38.0, "right_item": [62.0, 4.0, 4.0], "left_arm": [12.0, -2.0, -16.0], "left_elbow": 48.0, "head": [1.8, -0.3, -0.3], "aim": 0.30, "grip": [0, 2]},
+  {"t": 0.35, "torso": [11.0, 4.0, 0.2], "right_arm": [-38.0, -7.0, 15.0], "right_elbow": 62.0, "right_item": [51.0, 11.0, 4.0], "left_arm": [-20.0, 9.0, -14.5], "left_elbow": 59.0, "head": [0.8, 0.2, 0.1], "aim": 0.25, "grip": [0, 2]},
+  {"t": 0.44, "torso": [10.0, 8.0, 0.5], "right_arm": [-34.0, -8.0, 16.0], "right_elbow": 68.0, "right_item": [48.0, 14.0, 4.0], "left_arm": [-32.0, 12.0, -14.0], "left_elbow": 64.0, "head": [0.5, 0.4, 0.2], "aim": 0.25, "grip": [0, 2]}
+]}

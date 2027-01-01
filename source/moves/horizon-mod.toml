@@ -1,0 +1,18 @@
+id = "saga_moves"
+name = "Saga: движения"
+version = "0.1.0"
+description = "Ближний бой и движения героя, жителей и зверей."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+
+# Вложенный вызов защиты из удара saga должен исполняться в той же группе Wasm.
+[dependencies]
+saga = "*"
+
+[wasm]
+sha512 = "17b8a98e6f80488cad72be80801f6ee81c9baef1c52ea98d8dd57a05c39a1fb2e30701a883bdd768b6ce5cf375df6f98de875867c158fd28eb95c8d81db05e97"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

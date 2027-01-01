@@ -1,0 +1,12 @@
+{"length": 4.4, "loop": true, "blend": 0.35, "keys": [
+  {"t": 0, "torso": [4, 4, 0], "head": [2, 0, 0], "right_arm": [-36, -8, 6], "right_elbow": 84, "left_arm": [0, 0, -8], "left_elbow": 20},
+  {"t": 0.5, "torso": [0, 6, 0], "head": [-8, 0, 0], "right_arm": [-76, -26, 2], "right_elbow": 116, "left_arm": [4, 0, -14], "left_elbow": 26},
+  {"t": 1.1, "torso": [-9, 8, 0], "head": [-26, 0, 0], "right_arm": [-98, -30, 0], "right_elbow": 114, "left_arm": [10, 0, -18], "left_elbow": 30},
+  {"t": 1.35, "torso": [-8, 8, 0], "head": [-23, 0, 0], "right_arm": [-95, -30, 0], "right_elbow": 114},
+  {"t": 1.6, "torso": [-10, 8, 0], "head": [-29, 0, 0], "right_arm": [-101, -30, 0], "right_elbow": 113, "left_arm": [11, 0, -18], "left_elbow": 30},
+  {"t": 2.1, "torso": [6, 2, 0], "head": [8, 0, 0], "right_arm": [-46, -10, 8], "right_elbow": 88, "left_arm": [-10, 0, -10], "left_elbow": 60},
+  {"t": 2.5, "torso": [8, -2, 0], "head": [4, -6, -6], "right_arm": [-40, -6, 10], "right_elbow": 78, "left_arm": [-74, 24, -4], "left_elbow": 126},
+  {"t": 2.75, "torso": [6, -4, 0], "head": [2, 8, 4], "right_arm": [-38, -6, 10], "right_elbow": 78, "left_arm": [-78, 10, -4], "left_elbow": 122},
+  {"t": 3.2, "torso": [3, 2, 0], "head": [-4, 4, 0], "right_arm": [-34, -4, 10], "right_elbow": 80, "left_arm": [-6, 0, -10], "left_elbow": 30},
+  {"t": 4.4, "torso": [4, 4, 0], "head": [2, 0, 0], "right_arm": [-36, -8, 6], "right_elbow": 84, "left_arm": [0, 0, -8], "left_elbow": 20}
+]}

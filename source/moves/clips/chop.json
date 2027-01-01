@@ -1,0 +1,7 @@
+{"length": 1.0, "legs": true, "loop": true, "blend": 0.16, "marks": {"hit": 0.52}, "keys": [
+  {"t": 0.0,  "torso": [8, 24, 0], "right_arm": [-50, 6, 10], "right_elbow": 56, "right_item": [30, -60, 0], "left_arm": [-54, 34, 0], "left_elbow": 52, "right_leg": [14, 24, 6], "right_knee": 20, "left_leg": [-24, -4, -5], "left_knee": 28, "aim": 0.2},
+  {"t": 0.36, "torso": [-4, 58, 8], "right_arm": [-104, 46, 14], "right_elbow": 72, "right_item": [14, -70, 0], "left_arm": [-92, 66, 0], "left_elbow": 34, "right_leg": [22, 28, 6], "right_knee": 34, "left_leg": [-16, -6, -5], "left_knee": 14, "aim": 0.2},
+  {"t": 0.52, "torso": [16, -8, 0], "right_arm": [-76, -4, 0], "right_elbow": 10, "right_item": [54, -80, 0], "left_arm": [-74, 30, 0], "left_elbow": 20, "right_leg": [26, 14, 5], "right_knee": 22, "left_leg": [-36, -2, -5], "left_knee": 42, "aim": 0.3},
+  {"t": 0.64, "torso": [17, -10, 0], "right_arm": [-75, -5, 0], "right_elbow": 12, "right_item": [52, -80, 0], "left_arm": [-73, 30, 0], "left_elbow": 22, "right_leg": [26, 14, 5], "right_knee": 22, "left_leg": [-36, -2, -5], "left_knee": 42, "aim": 0.3},
+  {"t": 1.0,  "torso": [8, 24, 0], "right_arm": [-50, 6, 10], "right_elbow": 56, "right_item": [30, -60, 0], "left_arm": [-54, 34, 0], "left_elbow": 52, "right_leg": [14, 24, 6], "right_knee": 20, "left_leg": [-24, -4, -5], "left_knee": 28, "aim": 0.2}
+]}

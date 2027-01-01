@@ -1,0 +1,7 @@
+{"length": 1.0, "loop": true, "keys": [
+  {"t": 0.0, "right_arm": [-10, -8, 14], "right_elbow": 22, "right_item": [56, 12, 0]},
+  {"t": 0.25, "right_arm": [2, -9, 14], "right_elbow": 20, "right_item": [54, 14, 0]},
+  {"t": 0.5, "right_arm": [14, -10, 15], "right_elbow": 18, "right_item": [51, 16, 0]},
+  {"t": 0.75, "right_arm": [2, -9, 14], "right_elbow": 19, "right_item": [54, 14, 0]},
+  {"t": 1.0, "right_arm": [-10, -8, 14], "right_elbow": 22, "right_item": [56, 12, 0]}
+]}

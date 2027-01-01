@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.horizon/
+target/
+mod.wasm
+*.mrpack
+dist/
+api-source.tar.xz
+local-api/

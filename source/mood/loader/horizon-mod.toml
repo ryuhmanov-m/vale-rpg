@@ -1,0 +1,12 @@
+id = "saga_mood"
+name = "Saga: поздняя осень"
+version = "0.1.0"
+description = "Картинки мира, цвет травы и листвы, падающие листья. Свет и туман — набор шейдеров saga_mood."
+authors = []
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "692f919a94d4f5438b3abad790f17a509ef083c3b700148bfdc7d3e1f64433f8b0535bf8fb6c33fdc7bfa0b3609380a88d73a9adb5b65dec7fefbe3ed25c1671"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

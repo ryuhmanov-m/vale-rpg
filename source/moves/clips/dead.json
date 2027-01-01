@@ -1,0 +1,4 @@
+{"length": 0.6, "legs": true, "blend": 0.1, "keys": [
+  {"t": 0.0, "torso": [4, 0, 0], "head": [0, 0, 0], "right_arm": [-20, 0, 14], "right_elbow": 30, "left_arm": [-10, 0, -14], "left_elbow": 30, "right_leg": [-10, 4, 4], "right_knee": 20, "left_leg": [6, -4, -4], "left_knee": 24, "right_item": [30, 0, 0]},
+  {"t": 0.6, "torso": [14, 10, 6], "head": [18, 14, 10], "right_arm": [-64, 0, 30], "right_elbow": 26, "left_arm": [20, 0, -38], "left_elbow": 44, "right_leg": [-34, 6, 8], "right_knee": 48, "left_leg": [10, -6, -8], "left_knee": 26, "right_item": [50, 0, 0]}
+]}

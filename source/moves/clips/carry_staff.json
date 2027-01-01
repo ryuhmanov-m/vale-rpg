@@ -1,0 +1,5 @@
+{"length": 4.0, "loop": true, "blend": 0.3, "sway": 0.4, "keys": [
+  {"t": 0.0, "right_arm": [-30, 8, 14], "right_elbow": 42, "right_item": [-18, 0, -4]},
+  {"t": 2.0, "right_arm": [-32, 8, 15], "right_elbow": 43, "right_item": [-17, 0, -4]},
+  {"t": 4.0, "right_arm": [-30, 8, 14], "right_elbow": 42, "right_item": [-18, 0, -4]}
+]}

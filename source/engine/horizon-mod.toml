@@ -1,0 +1,15 @@
+id = "saga"
+name = "Saga"
+version = "0.1.0"
+description = "Движок сюжетных игр: мана, чары, диалоги, персонажи, цели."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "941d5149d14bb18d1b3c35ac17b6559b0c3ba68fde755b1c6c008df789700a3e7403ff91ac25b3d95ae971017819836f4239b79dad87176f0ad37ded0ecc6e28"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
+

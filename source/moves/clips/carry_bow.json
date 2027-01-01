@@ -1,0 +1,5 @@
+{"length": 3.4, "blend": 0.22, "loop": true, "keys": [
+  {"t": 0, "torso": [1, 0, 0], "right_item": [-25.3, -10.3, 38.3], "right_arm": [-13.0, -11.9, 19.0], "right_elbow": 22.8, "aim": 0.0},
+  {"t": 1.7, "torso": [2, 0, 0], "right_item": [-27.9, -11.3, 39.2], "right_arm": [-10.8, -10.7, 18.9], "right_elbow": 22.1, "aim": 0.0},
+  {"t": 3.4, "torso": [1, 0, 0], "right_item": [-25.3, -10.3, 38.3], "right_arm": [-13.0, -11.9, 19.0], "right_elbow": 22.8, "aim": 0.0}
+]}

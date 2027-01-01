@@ -1,0 +1,7 @@
+{"length": 0.36, "loop": true, "blend": 0.09, "legs": true, "keys": [
+  {"t": 0, "torso": [-16, 10, 2], "head": [-8, 0, 4], "hips": [0, 0, 2.5], "right_arm": [-96, 30, 30], "right_elbow": 84, "left_arm": [-90, -26, -34], "left_elbow": 88, "right_leg": [10, 10, 8], "right_knee": 40, "left_leg": [-34, -12, -6], "left_knee": 40},
+  {"t": 0.09, "torso": [-15, 11, 2], "head": [-7, 1, 4], "hips": [0.15, 0, 2.5], "right_arm": [-94, 30, 31], "right_elbow": 86, "left_arm": [-91, -26, -33], "left_elbow": 87},
+  {"t": 0.18, "torso": [-16, 10, 2], "head": [-8, 0, 3], "hips": [0, 0, 2.5], "right_arm": [-96, 31, 30], "right_elbow": 85, "left_arm": [-89, -26, -34], "left_elbow": 89},
+  {"t": 0.27, "torso": [-15, 9, 2], "head": [-7, -1, 4], "hips": [-0.15, 0, 2.5], "right_arm": [-95, 30, 29], "right_elbow": 83, "left_arm": [-90, -27, -34], "left_elbow": 87},
+  {"t": 0.36, "torso": [-16, 10, 2], "head": [-8, 0, 4], "hips": [0, 0, 2.5], "right_arm": [-96, 30, 30], "right_elbow": 84, "left_arm": [-90, -26, -34], "left_elbow": 88, "right_leg": [10, 10, 8], "right_knee": 40, "left_leg": [-34, -12, -6], "left_knee": 40}
+]}

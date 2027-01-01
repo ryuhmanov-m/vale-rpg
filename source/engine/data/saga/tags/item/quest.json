@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#common:quest",
+      "required": false
+    },
+    {
+      "id": "#c:saga/quest",
+      "required": false
+    }
+  ]
+}
