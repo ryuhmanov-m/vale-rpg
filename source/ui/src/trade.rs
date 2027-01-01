@@ -5,6 +5,7 @@ use crate::pack::Thing;
 use crate::screen::{Act, Screen};
 use mod_api::serde_json::Value;
 use mod_api::{ClientHost, Identifier, ItemResource, ItemStack};
+use saga_protocol::locale::tr;
 
 const ROW: f32 = 23.0;
 
@@ -41,16 +42,16 @@ fn about(host: &dyn ClientHost, g: &Value) -> String {
 
 /// В лавке ещё нет готовой вещи. Поправку мастерской присылает сервер вместе с ценой.
 fn finish(make: &Value) -> Option<String> {
-    let name = make["name"].as_str()?;
+    let name = saga_protocol::locale::finish(make["name"].as_str()?);
     let amount = make["amount"].as_f64()?;
     let (value, purpose) = match make["stat"].as_str()? {
-        "attack_damage" => (amount, " к урону"),
-        "armor" => (amount, " к защите"),
-        "attack_speed" => (amount, " к темпу удара"),
-        "movement_speed" => (amount * 100., "% к скорости бега"),
+        "attack_damage" => (amount, tr(" к урону", " damage")),
+        "armor" => (amount, tr(" к защите", " armor")),
+        "attack_speed" => (amount, tr(" к темпу удара", " attack speed")),
+        "movement_speed" => (amount * 100., tr("% к скорости бега", "% run speed")),
         _ => return None,
     };
-    let value = ((value * 100.).round() / 100.).to_string().replace('.', ",");
+    let value = ((value * 100.).round() / 100.).to_string().replace('.', tr(",", "."));
     let sign = if amount > 0. { "+" } else { "" };
     Some(format!("{name} · {sign}{value}{purpose}"))
 }
@@ -113,14 +114,14 @@ pub(crate) fn gauge(host: &dyn ClientHost, goods: &[Thing], g: &Value, compare: 
         .or_else(|| if hand { None } else { stack.as_ref().and_then(|s| bag::slot_of(host, item_id(g), &ItemResource::of(s))) });
     let mut out = Gauge::default();
     if hit > 0.0 {
-        out.stats.push(format!("Урон {}", bag::short(hit)));
+        out.stats.push(local_format!("Урон {}", "Damage {}", bag::short(hit)));
         let speed = local("attack_speed") + stat("attack_speed");
         if speed != 0. {
-            out.stats.push(format!("Темп {}", bag::pace(speed)));
+            out.stats.push(local_format!("Темп {}", "Speed {}", bag::pace(speed)));
         }
     }
     if armor > 0.0 || matches!(slot, Some(36..=39 | 41..=43)) {
-        out.stats.push(format!("Защита {}", bag::short(armor)));
+        out.stats.push(local_format!("Защита {}", "Armor {}", bag::short(armor)));
     }
     if !compare {
         return out;
@@ -138,7 +139,7 @@ pub(crate) fn gauge(host: &dyn ClientHost, goods: &[Thing], g: &Value, compare: 
     if c.is_object() && clothing.is_none() && !reserve {
         let now = text(&c["now"]);
         if !now.is_empty() {
-            out.now = Some(format!("Сейчас: {now}"));
+            out.now = Some(local_format!("Сейчас: {now}", "Equipped: {now}"));
         }
         out.diff = match &c["diff"] {
             Value::Number(n) => n.as_f64().map(|d| delta(d, hand)),
@@ -155,7 +156,14 @@ pub(crate) fn gauge(host: &dyn ClientHost, goods: &[Thing], g: &Value, compare: 
         && stack.as_ref().is_some_and(|s| old.look.what == ItemResource::of(s))
         && g["make"].is_null()
     {
-        out.now = Some(if hand { "Такой же уже в руке" } else { "Такой же уже надет" }.into());
+        out.now = Some(
+            if hand {
+                tr("Такой же уже в руке", "Already in hand")
+            } else {
+                tr("Такой же уже надет", "Already equipped")
+            }
+            .into(),
+        );
         return out;
     }
     let (mine, was) = if hand {
@@ -163,8 +171,8 @@ pub(crate) fn gauge(host: &dyn ClientHost, goods: &[Thing], g: &Value, compare: 
     } else {
         (armor, old.map_or(0., |t| bag::bonus(host, t.stack(), "armor")))
     };
-    let where_ = if reserve { "В запасе" } else { "Сейчас" };
-    out.now = Some(format!("{where_}: {}", old.map_or("ничего", |t| t.look.name.as_str())));
+    let where_ = if reserve { tr("В запасе", "In reserve") } else { tr("Сейчас", "Equipped") };
+    out.now = Some(format!("{where_}: {}", old.map_or(tr("ничего", "nothing"), |t| t.look.name.as_str())));
     if mine > 0. || was > 0. {
         out.diff = Some(delta(mine - was, hand));
     }
@@ -172,9 +180,9 @@ pub(crate) fn gauge(host: &dyn ClientHost, goods: &[Thing], g: &Value, compare: 
 }
 
 fn delta(d: f64, hand: bool) -> (String, u32) {
-    let what = if hand { "к урону" } else { "к защите" };
+    let what = if hand { tr("к урону", "damage") } else { tr("к защите", "armor") };
     if d.abs() < 0.05 {
-        ((if hand { "тот же урон" } else { "та же защита" }).into(), DIM)
+        ((if hand { tr("тот же урон", "same damage") } else { tr("та же защита", "same armor") }).into(), DIM)
     } else if d > 0.0 {
         (format!("+{} {what}", bag::short(d)), GREEN)
     } else {
@@ -272,14 +280,18 @@ fn grade(row: &Value, key: &str) -> String {
 fn learned(row: &Value) -> String {
     let name = text(&row["name"]);
     let now = grade(row, "now");
-    if now.is_empty() { format!("Изучено · {name}") } else { format!("Урок пройден · {name} — {now}") }
+    if now.is_empty() {
+        local_format!("Изучено · {name}", "Learned · {name}")
+    } else {
+        local_format!("Урок пройден · {name} — {now}", "Lesson complete · {name} — {now}")
+    }
 }
 
 fn receipt(row: &Value, name: &str) -> String {
-    let verb = if row["buy"] == true { "Куплено" } else { "Продано" };
+    let verb = if row["buy"] == true { tr("Куплено", "Bought") } else { tr("Продано", "Sold") };
     let n = int(&row["count"]);
     let count = if n > 1 { format!(" ×{n}") } else { String::new() };
-    format!("{verb} · {name}{count} за {}", money(int(&row["paid"])))
+    local_format!("{verb} · {name}{count} за {}", "{verb} · {name}{count} for {} gold", money(int(&row["paid"])))
 }
 
 impl Screen {
@@ -291,7 +303,7 @@ impl Screen {
             p,
             [420.0, rows * ROW + 112.0],
             text(&window["title"]),
-            "Щелчок — одна вещь   ·   Shift — сразу пять   ·   Esc — уйти",
+            tr("Щелчок — одна вещь   ·   Shift — сразу пять   ·   Esc — уйти", "Click for one   ·   Shift for five   ·   Esc to leave"),
         );
         let gold = int(&window["gold"]);
         let end = purse(p, r, gold, None);
@@ -310,11 +322,15 @@ impl Screen {
         let tall = r[3] - 20.0 - 49.0;
         for (side, goods) in [sell, buy].into_iter().enumerate() {
             let x = r[0] + side as f32 * (half + 6.0);
-            p.text(if side == 0 { "Купить" } else { "Продать" }, [x + 2.0, top - 8.0], GOLD);
+            p.text(if side == 0 { tr("Купить", "Buy") } else { tr("Продать", "Sell") }, [x + 2.0, top - 8.0], GOLD);
             let well = [x, top + 2.0, half, tall - 2.0];
             p.frame("well", well);
             if goods.is_empty() {
-                let line = if side == 0 { "Товаров нет" } else { "Здесь у тебя ничего не купят" };
+                let line = if side == 0 {
+                    tr("Товаров нет", "Nothing for sale")
+                } else {
+                    tr("Здесь у тебя ничего не купят", "Nothing here you can sell")
+                };
                 for (i, l) in p.wrap(line, half - 16.0).iter().enumerate() {
                     p.center(l, [x + half / 2.0, well[1] + 14.0 + i as f32 * 10.0], FAINT);
                 }
@@ -365,7 +381,7 @@ impl Screen {
                 };
                 let x = r[0] + 24.0 + extra;
                 let name = named(host, g);
-                let make = text(&g["make"]["name"]);
+                let make = saga_protocol::locale::finish(text(&g["make"]["name"]));
                 if make.is_empty() {
                     bag::label(p, &name, [x, y], room, color);
                 } else {
@@ -400,14 +416,31 @@ impl Screen {
             let name = p.fit(&named(host, g), room) + &count;
             p.center(&name, [r[0] + r[2] / 2.0, y], BRIGHT);
             let (line, color) = match (self.focus, able(g)) {
-                (0, true) => (format!("Купить за {}. Останется {}.", money(price), money(gold - price)), DIM),
-                (0, false) if price > gold => (format!("Не хватает золота: {}.", money(price - gold)), RED),
-                (0, false) => ("Сейчас не продаётся.".into(), RED),
-                (_, true) if g["stolen"] == true => (format!("Сбыть чужое за {}. У тебя: {}.", money(price), int(&g["have"])), 0xFFED_8140),
-                (_, true) => (format!("Продать за {}. У тебя: {}.", money(price), int(&g["have"])), DIM),
-                _ if int(&g["have"]) > 0 => (format!("Столько не наберётся. У тебя: {}.", int(&g["have"])), RED),
-                _ if int(&g["hot"]) > 0 => (format!("Чужое ({} шт.) — здесь не возьмут.", int(&g["hot"])), RED),
-                _ => ("В сумке нет.".into(), DIM),
+                (0, true) => (
+                    local_format!(
+                        "Купить за {}. Останется {}.",
+                        "Buy for {} gold. You'll have {} left.",
+                        money(price),
+                        money(gold - price)
+                    ),
+                    DIM,
+                ),
+                (0, false) if price > gold => (local_format!("Не хватает золота: {}.", "You need {} more gold.", money(price - gold)), RED),
+                (0, false) => (tr("Сейчас не продаётся.", "Not for sale right now.").into(), RED),
+                (_, true) if g["stolen"] == true => (
+                    local_format!("Сбыть чужое за {}. У тебя: {}.", "Fence for {} gold. You have {}.", money(price), int(&g["have"])),
+                    0xFFED_8140,
+                ),
+                (_, true) => {
+                    (local_format!("Продать за {}. У тебя: {}.", "Sell for {} gold. You have {}.", money(price), int(&g["have"])), DIM)
+                }
+                _ if int(&g["have"]) > 0 => {
+                    (local_format!("Столько не наберётся. У тебя: {}.", "Not enough. You have {}.", int(&g["have"])), RED)
+                }
+                _ if int(&g["hot"]) > 0 => {
+                    (local_format!("Чужое ({} шт.) — здесь не возьмут.", "Stolen goods ({}). They won't buy these.", int(&g["hot"])), RED)
+                }
+                _ => (tr("В сумке нет.", "Not in your inventory.").into(), DIM),
             };
             p.center(&line, [r[0] + r[2] / 2.0, y + 11.0], color);
             for (i, line) in about.iter().enumerate() {
@@ -426,9 +459,9 @@ impl Screen {
         const TALL: f32 = 24.0;
         let tall = rows.len().clamp(3, 7) as f32 * TALL + 86.0;
         let hint = if rows.iter().any(|g| able(g)) {
-            "Щелчок или Enter — учиться   ·   Esc — уйти"
+            tr("Щелчок или Enter — учиться   ·   Esc — уйти", "Click or Enter to learn   ·   Esc to leave")
         } else {
-            "Esc — уйти"
+            tr("Esc — уйти", "Esc to leave")
         };
         let mut r = self.panel(p, [350.0, tall], text(&window["title"]), hint);
         let end = purse(p, r, int(&window["gold"]), Some(int(&window["points"])));
@@ -437,12 +470,12 @@ impl Screen {
         } else if window["remark"].is_string() {
             remark(p, &mut r, end, &window);
         } else {
-            result(p, r, end, "Чему научит", GOLD);
+            result(p, r, end, tr("Чему научит", "Lessons"), GOLD);
         }
         let well = [r[0], r[1] + 9.0, r[2], r[3] - 9.0 - 36.0];
         p.frame("well", well);
         if rows.iter().all(|g| g["done"] == true) {
-            p.center("Пока учиться нечему", [r[0] + r[2] / 2.0, well[1] + 16.0], FAINT);
+            p.center(tr("Пока учиться нечему", "No lessons available"), [r[0] + r[2] / 2.0, well[1] + 16.0], FAINT);
             return;
         }
         let acts = rows.iter().map(|g| if able(g) { Act::Learn(int(&g["n"])) } else { Act::Refused }).collect();
@@ -452,7 +485,7 @@ impl Screen {
             let able = able(g);
             let end = r[0] + r[2] - 5.0;
             let start = if g["done"] == true {
-                p.right("Освоено", [end, r[1] + 9.0], GREEN)
+                p.right(tr("Освоено", "Learned"), [end, r[1] + 9.0], GREEN)
             } else {
                 p.icon("coin", [end - 7.0, r[1] + 9.0]);
                 let color = if able { TEXT } else { FAINT };
@@ -513,9 +546,23 @@ fn lesson_note(g: &Value) -> (String, u32) {
     } else if g["locked"] == true {
         (text(&g["why"]).into(), GOLD)
     } else if able(g) {
-        (format!("Плата за урок — {} золота и {} очков обучения.", money(int(&g["gold"])), int(&g["points"])), TEXT)
+        let gold = money(int(&g["gold"]));
+        let points = int(&g["points"]);
+        let unit = match (points % 100, points % 10) {
+            (11..=14, _) => "очков",
+            (_, 1) => "очко",
+            (_, 2..=4) => "очка",
+            _ => "очков",
+        };
+        let cost = if saga_protocol::locale::is_ru() {
+            format!("Плата за урок — {gold} золота и {points} {unit} обучения.")
+        } else {
+            let noun = if points == 1 { "point" } else { "points" };
+            format!("Cost: {gold} gold and {points} learning {noun}.")
+        };
+        (cost, TEXT)
     } else if text(&g["why"]).is_empty() {
-        ("Сейчас учить не станет.".into(), RED)
+        (tr("Сейчас учить не станет.", "No lessons right now.").into(), RED)
     } else {
         (text(&g["why"]).into(), RED)
     }
@@ -544,6 +591,24 @@ pub fn affordable(window: &Value, buy: bool, n: i64, stolen: bool, count: i64) -
 mod tests {
     use super::*;
     use mod_api::serde_json::json;
+
+    #[test]
+    fn lesson_costs_and_item_finishes_follow_the_selected_language() {
+        use saga_protocol::locale::set_russian;
+
+        let lesson = |n: i64| lesson_note(&json!({"can":true,"gold":1340,"points":n})).0;
+        let make = json!({"name":"Точный баланс", "stat":"attack_speed", "amount":0.2});
+        set_russian(false);
+        assert_eq!(lesson(1), "Cost: 1,340 gold and 1 learning point.");
+        assert_eq!(lesson(11), "Cost: 1,340 gold and 11 learning points.");
+        assert_eq!(finish(&make).as_deref(), Some("Well balanced · +0.2 attack speed"));
+        assert_eq!(receipt(&json!({"count":2,"paid":6,"buy":true}), "Arrow"), "Bought · Arrow ×2 for 6 gold");
+        set_russian(true);
+        assert_eq!(finish(&make).as_deref(), Some("Точный баланс · +0,2 к темпу удара"));
+        for (n, word) in [(1, "очко"), (3, "очка"), (5, "очков"), (11, "очков"), (24, "очка")] {
+            assert_eq!(lesson(n), format!("Плата за урок — 1 340 золота и {n} {word} обучения."));
+        }
+    }
 
     #[test]
     fn weapons_prefer_active_then_best_on_panel_then_best_in_bag() {

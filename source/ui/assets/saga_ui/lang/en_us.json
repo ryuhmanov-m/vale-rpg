@@ -1,3 +1,7 @@
 {
-  "saga_ui.broken": "The game did not load completely. Close it and open it again."
+  "saga_ui.broken": "The game did not load completely. Close it and open it again.",
+  "saga_ui.locale": "en_us",
+  "saga_ui.theme": "Dark Bronze",
+  "key.saga_ui.quick": "Quick cast",
+  "key.category.saga_ui": "The Vale"
 }

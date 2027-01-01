@@ -2,9 +2,9 @@
 
 **EN** · [RU](README.ru.md) · [Game website](https://ryuhmanov-m.github.io/vale-rpg/en/)
 
-**[Download the free beta for Horizon · 41.8 MiB](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack)** · [Release notes](https://github.com/ryuhmanov-m/vale-rpg/releases/tag/v0.2.0-beta) · [Report an issue](https://github.com/ryuhmanov-m/vale-rpg/issues)
+**[Download in English · 41.6 MiB](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/vale.mrpack)** · [Release notes](https://github.com/ryuhmanov-m/vale-rpg/releases/tag/v0.3.0-beta) · [Report an issue](https://github.com/ryuhmanov-m/vale-rpg/issues)
 
-A single-player RPG by [ryuhmanov-m](https://github.com/ryuhmanov-m). **Beta 0.2.0 is in Russian.** The main story is still in development.
+A free single-player RPG for Horizon by [ryuhmanov-m](https://github.com/ryuhmanov-m). Beta **0.3.0** is available in English and Russian. The main story is still in development.
 
 ![The road to High Ford](images/bridge.png)
 
@@ -18,22 +18,37 @@ The valley has 45 quests, six schools of magic and people who can teach you a tr
 
 ## First launch
 
-1. Sign in to the [Horizon Launcher](https://playhorizon.dev/) with a Microsoft account that owns Minecraft: Java Edition. The game uses version 26.4.1.
-2. Drop [vale.mrpack](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) into the launcher and import it as a **new instance**.
+1. Sign in to the [Horizon Launcher](https://playhorizon.dev/) with a Microsoft account that owns Minecraft: Java Edition. Horizon uses the game files for version 26.4.1. You don’t need to install Java separately.
+2. Drag [vale.mrpack](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/vale.mrpack) into the launcher and import it as a new instance.
 3. In the instance settings, select **`nightly-2026-12-28-a397cae`**.
-4. Launch the game. In the Russian menu of this build, choose the first option (Continue), then open the included world.
+4. Launch the game, choose **Continue** and open **The Vale**.
 
-**Keep your old instance when updating.** New Game and Start Over reset your character, items, gold and quests in the selected world.
+## Language and saves
 
-Tested on macOS. If you [report a problem](https://github.com/ryuhmanov-m/vale-rpg/issues), please include your operating system, where you were in the game and what happened just before the problem.
+Click the language in the upper right of the main menu to switch dialogue, journal entries, items and signs. You keep your quests, experience and belongings.
+
+Both downloads contain the full game in both languages. This one starts in English. You can also [start in Russian](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/vale-ru.mrpack). The world name, launcher labels and some graphics options keep their original language.
+
+**Keep your previous instance when updating.** Each new instance starts with its own copy of the world. New Game and Start Over reset your character, items, gold and quests in the selected world.
+
+Tested on macOS. [Quick start](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/HOW_TO_PLAY_EN.txt) · [File checksums](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/SHA256SUMS.txt)
 
 ## Across the valley
 
-| At the edge of the woods | Market day in High Ford |
+| Lorenz the baker | Morning Bread |
 |---|---|
-| ![Deer by a birch tree](images/deer.png) | ![The town market](images/market.png) |
+| ![Talking to Lorenz](images/lorenz-en.png) | ![A delivery in the journal](images/journal-en.png) |
+| **Torm’s forge** | **Market day** |
+| ![The smith’s shop](images/forge-en.png) | ![The town market](images/market.png) |
 
+<details>
+<summary>At the forest’s edge and after dark</summary>
+
+![Deer by a birch tree](images/deer.png)
+![Dusk in Podluzhye](images/evening.png)
 ![The night watch](images/gate.png)
+
+</details>
 
 ## Controls
 
@@ -47,7 +62,8 @@ Tested on macOS. If you [report a problem](https://github.com/ryuhmanov-m/vale-r
 | Right mouse button in combat | Make a heavy sword attack, or block if carrying a shield |
 | F | Guard. Press just before a blow lands to parry |
 | R | Cast the spell assigned in the Spells tab |
-| V, left Alt, + and − | Switch shoulders, zoom in and adjust camera distance |
+| V | Switch shoulders |
+| Left Alt and mouse wheel, or + and − | Adjust camera distance |
 
 The default graphics preset is Late Autumn, Medium. Try the Light preset if the frame rate drops. Game Settings has separate volume controls for music, ambience, people and wildlife.
 

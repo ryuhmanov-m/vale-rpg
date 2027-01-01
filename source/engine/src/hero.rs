@@ -338,7 +338,7 @@ impl Engine {
     pub fn aim(&self, host: &mut dyn ServerHost, player: PlayerRef, s: &State) -> (String, String) {
         let lib = self.lib();
         let (quest, goal) = aim(&lib, s, |name| self.value(host, player, s, name));
-        (quest.to_owned(), goal.to_owned())
+        (quest.to_owned(), if !goal.is_empty() && goal == s.goal { crate::locale::saved(goal) } else { goal.to_owned() })
     }
 
     /// Та же цель, что на экране, с подробностями из разговора. Начинаем с текущего дела, остальные — новые сверху.
@@ -364,9 +364,9 @@ impl Engine {
                 "journal": step.journal,
                 "done": false,
                 "current": Some(id) == first,
-                "when": p.when,
+                "when": journal_date(&p.when, p.updated),
                 "updated": p.updated,
-                "result": p.result,
+                "result": crate::locale::saved(&p.result),
             });
             if !q.from.is_empty() {
                 item["from"] = json!(q.from);
@@ -387,9 +387,9 @@ impl Engine {
                 "title": q.title,
                 "goal": "",
                 "done": true,
-                "when": meta.map_or("", |m| m.when.as_str()),
+                "when": meta.map(|m| journal_date(&m.when, m.updated)).unwrap_or_default(),
                 "updated": meta.map_or(0, |m| m.updated),
-                "result": meta.map_or("", |m| m.result.as_str()),
+                "result": meta.map(|m| crate::locale::saved(&m.result)).unwrap_or_default(),
             });
             if !q.from.is_empty() {
                 item["from"] = json!(q.from);
@@ -448,6 +448,19 @@ impl Engine {
             c.test(v)
         })
     }
+}
+
+/// Метка времени в сохранении могла быть записана на другом языке.
+/// Дату не придумываем для старых поручений, где её ещё не было.
+fn journal_date(saved: &str, updated: u64) -> String {
+    if saved.is_empty() {
+        return String::new();
+    }
+    if (saved.starts_with("День ") && !saga_protocol::locale::is_ru()) || (saved.starts_with("Day ") && saga_protocol::locale::is_ru())
+    {
+        return when_label(updated as f64);
+    }
+    saved.to_owned()
 }
 
 fn quest_result(step: &QuestStep, mut fill: impl FnMut(&str) -> String) -> String {
@@ -552,6 +565,17 @@ fn missing_quest_does_not_hide_the_next_one() {
 mod tests {
     use super::*;
     use crate::rules::DAY;
+
+    #[test]
+    fn journal_timestamps_survive_language_changes() {
+        let t = 2 * DAY as u64 + 13000;
+        saga_protocol::locale::set_russian(false);
+        assert_eq!(journal_date("День 3, вечер", t), "Day 3, evening");
+        assert_eq!(journal_date("", 0), "");
+        saga_protocol::locale::set_russian(true);
+        assert_eq!(journal_date("Day 3, evening", t), "День 3, вечер");
+        assert_eq!(journal_date("", 0), "");
+    }
 
     #[test]
     fn news_waits_for_dawn_even_if_the_hero_does_not_sleep() {

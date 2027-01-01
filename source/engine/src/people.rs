@@ -19,6 +19,7 @@ use crate::hero::hour;
 use crate::play::{Ctx, Engine, colored, distance, note, npc_tag, quoted};
 use crate::state;
 use mod_api::*;
+use saga_protocol::locale::tr;
 pub use watch::NpcWarn;
 
 /// Команда жителей в самой игре: только чтобы не сталкивались.
@@ -232,6 +233,32 @@ impl Person {
 }
 
 impl Engine {
+    /// Обновляем уже существующих жителей и зверей только после смены словаря.
+    /// Не держим замки во время вызовов Horizon.
+    pub fn refresh_names(&self, host: &mut dyn ServerHost) {
+        let lib = self.lib();
+        let mut names: Vec<(EntityRef, &str)> =
+            self.people.lock().unwrap().iter().filter_map(|(id, person)| Some((person.entity?, lib.npcs.get(id)?.name.as_str()))).collect();
+        names.extend(self.beasts.lock().unwrap().iter().filter_map(|b| Some((b.entity, lib.beasts.get(&b.beast)?.name.as_str()))));
+        for live in self.live.lock().unwrap().values_mut() {
+            // Спутник-человек уже есть среди жителей. Приручённый зверь
+            // не относится ни к одной из нор.
+            if let Some(friend) = &live.companion
+                && let Some(id) = friend.id.strip_prefix("beast:")
+                && let Some(beast) = lib.beasts.get(id)
+            {
+                names.push((friend.entity, &beast.name));
+            }
+            for (_, _, speaker, text) in &mut live.heard_lines {
+                *speaker = crate::locale::saved(speaker);
+                *text = crate::locale::saved(text);
+            }
+        }
+        for (entity, name) in names {
+            let _ = entity.set_custom_name(host, (!name.is_empty()).then(|| Text::literal(name)));
+        }
+    }
+
     pub fn hear_blow(&self, host: &mut dyn ServerHost, id: &str, e: EntityRef, target: [f64; 3]) {
         self.distract_person(host, id, e, target, 20);
     }
@@ -312,9 +339,9 @@ impl Engine {
             let cd = crate::crime::STEALTH_REMARK_MIN_COOLDOWN + (self.roll() * (span + 1) as f64) as u64;
             self.person(id, |p| p.stealth_remark_at = now + cd);
             self.live(player.uuid(), |l| l.stealth_remark_at = now + crate::crime::STEALTH_PLAYER_REMARK_COOLDOWN);
-            let lines = crate::crime::STEALTH_ALERT_LINES;
+            let lines = crate::crime::stealth_alert_lines();
             let pick = ((self.roll() * lines.len() as f64) as usize).min(lines.len() - 1);
-            let who = self.lib().npcs.get(id).map_or("Житель", |n| n.name.as_str()).to_string();
+            let who = self.lib().npcs.get(id).map_or(tr("Житель", "Villager"), |n| n.name.as_str()).to_string();
             let _ = player.tell(host, colored(&format!("{who}: "), "#e8c872").append(colored(lines[pick], "#c8c8c8")));
         }
         reaction
@@ -1096,6 +1123,7 @@ impl Engine {
         let current = level.entity_by_uuid(host, EntityUuid(previous));
         let (n, found, at) = if let Some(e) = current.filter(|e| e.is_alive(host) == Some(true)) {
             let Some(at) = e.position(host) else { return false };
+            let _ = e.set_custom_name(host, Some(Text::literal(&npc.name)));
             (previous, Some(e), at)
         } else {
             let now = self.now();

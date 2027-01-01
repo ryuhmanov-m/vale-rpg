@@ -152,6 +152,7 @@ pub struct Pack {
     parts: [Vec<Thing>; PARTS_N],
     cells: Vec<(usize, ItemResource, u32)>,
     looks: HashMap<ItemResource, Arc<Look>>,
+    russian: bool,
     stale: bool,
     all: Arc<Vec<Thing>>,
 }
@@ -243,6 +244,19 @@ impl Pack {
 
     /// Внутри вида — надетое первым, еда по сытости, при равенстве по имени.
     pub fn all(&mut self, host: &dyn ClientHost) -> Arc<Vec<Thing>> {
+        // Ревизия инвентаря при смене языка не меняется. Обновляем также
+        // названия и ключи поиска вещей в уже прочитанных частях сумки.
+        let russian = saga_protocol::locale::is_ru();
+        if self.russian != russian {
+            self.russian = russian;
+            self.looks.clear();
+            self.stale = true;
+            let mut parts = std::mem::take(&mut self.parts);
+            for thing in parts.iter_mut().flatten() {
+                thing.look = self.look(host, &thing.look.what);
+            }
+            self.parts = parts;
+        }
         let mut cells = cells(host);
         for n in 41..53 {
             if let Some(Tag::Compound(raw)) = self.gear.get(&n.to_string().as_str().into())

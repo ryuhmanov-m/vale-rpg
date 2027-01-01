@@ -2,8 +2,9 @@
 //! кросс-тренировка смежных веток, мягкие пороги учителей (20 / 40 / 60 / 80), вехи (25 / 50 / 75),
 //! множители урона и скорости оружия, торговля и бонусы навыков.
 
-use crate::character::stat_value;
+use crate::character::{stat_value, tenths};
 use saga_content::data::{Stat, Subject};
+use saga_ids::locale::{is_ru, tr};
 use std::collections::BTreeMap;
 
 /// Описание вехи практического навыка (25 / 50 / 75).
@@ -11,6 +12,7 @@ use std::collections::BTreeMap;
 pub struct MilestoneDef {
     pub at: u32,
     pub text: &'static str,
+    text_en: &'static str,
 }
 
 /// Описание одного практического навыка.
@@ -18,11 +20,34 @@ pub struct MilestoneDef {
 pub struct SkillDef {
     pub id: &'static str,
     pub name: &'static str,
+    name_en: &'static str,
     pub about: &'static str,
+    about_en: &'static str,
     pub stat: &'static str,
     pub cross: &'static [(&'static str, f64)],
     pub teacher_hint: &'static str,
+    teacher_hint_en: &'static str,
     pub milestones: &'static [MilestoneDef],
+}
+
+impl MilestoneDef {
+    pub fn text(&self) -> &'static str {
+        tr(self.text, self.text_en)
+    }
+}
+
+impl SkillDef {
+    pub fn name(&self) -> &'static str {
+        tr(self.name, self.name_en)
+    }
+
+    pub fn about(&self) -> &'static str {
+        tr(self.about, self.about_en)
+    }
+
+    pub fn teacher_hint(&self) -> &'static str {
+        tr(self.teacher_hint, self.teacher_hint_en)
+    }
 }
 
 /// Все 13 практических навыков.
@@ -30,170 +55,257 @@ pub const SKILLS: &[SkillDef] = &[
     SkillDef {
         id: "onehand",
         name: "Одноручное оружие",
+        name_en: "One-handed weapons",
         about: "Мечи, кинжалы и лёгкие клинки в одной руке.",
+        about_en: "Fight with a sword, dagger or other light blade in one hand.",
         stat: "strength",
         cross: &[],
         teacher_hint: "Учителя боя: Дирк (Подлужье), Рената (город).",
+        teacher_hint_en: "Learn from Dirk in Podluzhye or Renata in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Быстрее серия и отклик (+6% к урону)" },
-            MilestoneDef { at: 50, text: "Крит 15% (+35% урона)" },
-            MilestoneDef { at: 75, text: "Пробивает 25% брони" },
+            MilestoneDef {
+                at: 25, text: "Быстрее серия и отклик (+6% к урону)", text_en: "Faster combos and recovery (+6% damage)"
+            },
+            MilestoneDef { at: 50, text: "Крит 15% (+35% урона)", text_en: "15% critical chance (+35% damage)" },
+            MilestoneDef { at: 75, text: "Пробивает 25% брони", text_en: "Pierce 25% of the target's armour" },
         ],
     },
     SkillDef {
         id: "twohand",
         name: "Двуручное оружие",
+        name_en: "Two-handed weapons",
         about: "Топоры, булавы и тяжёлые клинки — мощный удар и сбивание.",
+        about_en: "Strike hard and stagger enemies with axes, maces and heavy blades.",
         stat: "strength",
         cross: &[("onehand", 0.25)],
         teacher_hint: "Учителя боя: Торм, Хольгер, Рената.",
+        teacher_hint_en: "Learn from Torm, Holger or Renata.",
         milestones: &[
-            MilestoneDef { at: 25, text: "+20% отброс и сбивание" },
-            MilestoneDef { at: 50, text: "Тяжёлый удар оглушает цель на 1с" },
-            MilestoneDef { at: 75, text: "+20% урона по броне и зверям" },
+            MilestoneDef { at: 25, text: "+20% отброс и сбивание", text_en: "+20% knockback and stagger" },
+            MilestoneDef {
+                at: 50, text: "Тяжёлый удар оглушает цель на 1с", text_en: "Heavy blows stun for 1 second"
+            },
+            MilestoneDef {
+                at: 75, text: "+20% урона по броне и зверям", text_en: "+20% damage against armour and beasts"
+            },
         ],
     },
     SkillDef {
         id: "dual",
         name: "Два клинка",
+        name_en: "Dual wielding",
         about: "Быстрая серия с двух рук. Попутно ставит руку в одноручном бою.",
+        about_en: "Strike in quick succession with both hands. Also improves one-handed combat.",
         stat: "agility",
         cross: &[("onehand", 0.45)],
         teacher_hint: "Учителя боя: Дирк, Шило, Рената.",
+        teacher_hint_en: "Learn from Dirk, Awl or Renata.",
         milestones: &[
-            MilestoneDef { at: 25, text: "+15% урон левой рукой" },
-            MilestoneDef { at: 50, text: "Каждый 3-й удар вешает кровотечение (3с)" },
-            MilestoneDef { at: 75, text: "Ускорение шага после серии" },
+            MilestoneDef { at: 25, text: "+15% урон левой рукой", text_en: "+15% off-hand damage" },
+            MilestoneDef {
+                at: 50,
+                text: "Каждый 3-й удар вешает кровотечение (3с)",
+                text_en: "Every third hit causes 3 seconds of bleeding",
+            },
+            MilestoneDef { at: 75, text: "Ускорение шага после серии", text_en: "Move faster after a combo" },
         ],
     },
     SkillDef {
         id: "polearm",
         name: "Древковое и посохи",
+        name_en: "Polearms and staves",
         about: "Копья и боевые посохи — дальний выпад и удержание дистанции.",
+        about_en: "Lunge with spears and quarterstaves to keep enemies at a distance.",
         stat: "endurance",
         cross: &[("twohand", 0.30)],
         teacher_hint: "Учителя: Дирк, Рената, наставники магии.",
+        teacher_hint_en: "Learn from Dirk, Renata or a magic tutor.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Усиленный отброс с дистанции" },
-            MilestoneDef { at: 50, text: "+15% урон по наступающим врагам" },
-            MilestoneDef { at: 75, text: "Тяжёлый выпад сбивает замах врага" },
+            MilestoneDef { at: 25, text: "Усиленный отброс с дистанции", text_en: "Stronger knockback at range" },
+            MilestoneDef {
+                at: 50, text: "+15% урон по наступающим врагам", text_en: "+15% damage against advancing foes"
+            },
+            MilestoneDef {
+                at: 75, text: "Тяжёлый выпад сбивает замах врага", text_en: "Heavy thrusts interrupt enemy attacks"
+            },
         ],
     },
     SkillDef {
         id: "archery",
         name: "Стрельба из лука",
+        name_en: "Archery",
         about: "Точность и пробивная сила стрел.",
+        about_en: "Improve the accuracy and piercing power of your arrows.",
         stat: "perception",
         cross: &[],
         teacher_hint: "Учителя стрельбы: Ивар (Подлужье), Фрида (город).",
+        teacher_hint_en: "Learn from Ivar in Podluzhye or Frida in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Выстрел замедляет цель на 2с" },
-            MilestoneDef { at: 50, text: "Натянутый выстрел пробивает 25% защиты" },
-            MilestoneDef { at: 75, text: "Скрытный выстрел +35% урона" },
+            MilestoneDef {
+                at: 25, text: "Выстрел замедляет цель на 2с", text_en: "Arrows slow targets for 2 seconds"
+            },
+            MilestoneDef {
+                at: 50, text: "Натянутый выстрел пробивает 25% защиты", text_en: "Fully drawn shots pierce 25% of defences"
+            },
+            MilestoneDef { at: 75, text: "Скрытный выстрел +35% урона", text_en: "+35% damage from stealth shots" },
         ],
     },
     SkillDef {
         id: "unarmed",
         name: "Кулачный бой",
+        name_en: "Fistfighting",
         about: "Рукопашная схватка и кулачные споры в трактире.",
+        about_en: "Fight bare-handed and settle arguments at the inn.",
         stat: "strength",
         cross: &[],
         teacher_hint: "Учителя силы: Торм (Подлужье), Хольгер (город).",
+        teacher_hint_en: "Learn from Torm in Podluzhye or Holger in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Оглушающий джеб (сбивает замах)" },
-            MilestoneDef { at: 50, text: "Тяжёлый хук сильнее отбрасывает" },
-            MilestoneDef { at: 75, text: "+25% к урону в кулачных боях" },
+            MilestoneDef {
+                at: 25, text: "Оглушающий джеб (сбивает замах)", text_en: "Stunning jabs interrupt attacks"
+            },
+            MilestoneDef {
+                at: 50, text: "Тяжёлый хук сильнее отбрасывает", text_en: "Heavy hooks knock foes farther back"
+            },
+            MilestoneDef { at: 75, text: "+25% к урону в кулачных боях", text_en: "+25% damage in fistfights" },
         ],
     },
     SkillDef {
         id: "block",
         name: "Блок и парирование",
+        name_en: "Blocking and parrying",
         about: "Крепче щит и острее контрудар после отбоя.",
+        about_en: "Hold your shield steady and strike back harder after a parry.",
         stat: "endurance",
         cross: &[("onehand", 0.20)],
         teacher_hint: "Учителя боя: Дирк (Подлужье), Рената (город).",
+        teacher_hint_en: "Learn from Dirk in Podluzhye or Renata in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "+20% к контрудару" },
-            MilestoneDef { at: 50, text: "Удачное парирование возвращает силы и дыхание" },
-            MilestoneDef { at: 75, text: "Держит даже удар крупного зверя без пробоя щита" },
+            MilestoneDef { at: 25, text: "+20% к контрудару", text_en: "+20% riposte damage" },
+            MilestoneDef {
+                at: 50,
+                text: "Удачное парирование возвращает силы и дыхание",
+                text_en: "Parry to regain strength and catch your breath",
+            },
+            MilestoneDef {
+                at: 75,
+                text: "Держит даже удар крупного зверя без пробоя щита",
+                text_en: "Your shield holds even against large beasts",
+            },
         ],
     },
     SkillDef {
         id: "stealth",
         name: "Скрытность",
+        name_en: "Stealth",
         about: "Тише шаг, меньше дальность взгляда врагов и сильнее удар в спину.",
+        about_en: "Move quietly, slip closer before being spotted and strike harder from behind.",
         stat: "agility",
         cross: &[],
         teacher_hint: "Учителя: Ивар (Подлужье), Шило (город).",
+        teacher_hint_en: "Learn from Ivar in Podluzhye or Awl in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Тише шаг при беге" },
-            MilestoneDef { at: 50, text: "+25% урон в спину" },
-            MilestoneDef { at: 75, text: "Быстрее теряешь преследование в тени" },
+            MilestoneDef { at: 25, text: "Тише шаг при беге", text_en: "Run more quietly" },
+            MilestoneDef { at: 50, text: "+25% урон в спину", text_en: "+25% backstab damage" },
+            MilestoneDef {
+                at: 75, text: "Быстрее теряешь преследование в тени", text_en: "Lose pursuers faster in the shadows"
+            },
         ],
     },
     SkillDef {
         id: "lockpick",
         name: "Взлом замков",
+        name_en: "Lockpicking",
         about: "Тоньше чувство штифтов — отмычки реже ломаются.",
+        about_en: "Feel the pins more precisely and break fewer picks.",
         stat: "perception",
         cross: &[("stealth", 0.15)],
         teacher_hint: "Учитель: Шило (город).",
+        teacher_hint_en: "Learn from Awl in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "1 промах на замок не ломает отмычку" },
-            MilestoneDef { at: 50, text: "Шире окно успеха" },
-            MilestoneDef { at: 75, text: "Отмычка почти не ломается" },
+            MilestoneDef {
+                at: 25, text: "1 промах на замок не ломает отмычку", text_en: "The first slip on each lock spares your pick"
+            },
+            MilestoneDef { at: 50, text: "Шире окно успеха", text_en: "Wider window for a successful turn" },
+            MilestoneDef { at: 75, text: "Отмычка почти не ломается", text_en: "Lockpicks rarely break" },
         ],
     },
     SkillDef {
         id: "pickpocket",
         name: "Карманная кража",
+        name_en: "Pickpocketing",
         about: "Ловче пальцы и выше шанс обобрать прохожего незаметно.",
+        about_en: "Light fingers make it easier to pick a pocket unnoticed.",
         stat: "agility",
         cross: &[("stealth", 0.35)],
         teacher_hint: "Учитель: Шило (город).",
+        teacher_hint_en: "Learn from Awl in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Меньше подозрения при неудаче" },
-            MilestoneDef { at: 50, text: "+20% добычи монет" },
-            MilestoneDef { at: 75, text: "Мгновенная оценка ценности кармана" },
+            MilestoneDef {
+                at: 25, text: "Меньше подозрения при неудаче", text_en: "Failed attempts draw less suspicion"
+            },
+            MilestoneDef { at: 50, text: "+20% добычи монет", text_en: "+20% coins stolen" },
+            MilestoneDef {
+                at: 75, text: "Мгновенная оценка ценности кармана", text_en: "Gauge the value of a pocket at a glance"
+            },
         ],
     },
     SkillDef {
         id: "alchemy",
         name: "Травничество и варка",
+        name_en: "Herbalism and brewing",
         about: "Сбор трав, приготовление пищи, зелья и масла на клинок.",
+        about_en: "Gather herbs, cook meals and brew potions and blade oils.",
         stat: "intellect",
         cross: &[],
         teacher_hint: "Учителя: Агна (Подлужье), Ингра (город).",
+        teacher_hint_en: "Learn from Agna in Podluzhye or Ingra in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "+2 удара у масел на клинок" },
-            MilestoneDef { at: 50, text: "Зелья действуют на 30% дольше" },
-            MilestoneDef { at: 75, text: "Шанс не потратить траву при варке" },
+            MilestoneDef { at: 25, text: "+2 удара у масел на клинок", text_en: "Blade oils last 2 more hits" },
+            MilestoneDef { at: 50, text: "Зелья действуют на 30% дольше", text_en: "Potions last 30% longer" },
+            MilestoneDef {
+                at: 75, text: "Шанс не потратить траву при варке", text_en: "Brewing may leave the herb intact"
+            },
         ],
     },
     SkillDef {
         id: "barter",
         name: "Торговля",
+        name_en: "Trading",
         about: "Ниже цены в лавках и выше выручка за добычу.",
+        about_en: "Pay less in shops and earn more for your loot.",
         stat: "speech",
         cross: &[],
         teacher_hint: "Учителя речи: Шило и Рената (город).",
+        teacher_hint_en: "Learn from Awl or Renata in High Ford.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Лучше выкуп трофеев" },
-            MilestoneDef { at: 50, text: "Мягче скидка даже при мелкой вире" },
-            MilestoneDef { at: 75, text: "Доступ к лучшей цене у всех лавочников" },
+            MilestoneDef { at: 25, text: "Лучше выкуп трофеев", text_en: "Better prices for trophies" },
+            MilestoneDef {
+                at: 50, text: "Мягче скидка даже при мелкой вире", text_en: "Small fines cost you less of your discount"
+            },
+            MilestoneDef {
+                at: 75, text: "Доступ к лучшей цене у всех лавочников", text_en: "All shopkeepers offer their best prices"
+            },
         ],
     },
     SkillDef {
         id: "sorcery",
         name: "Общее колдовство",
+        name_en: "Sorcery",
         about: "Общая выучка чар: экономит ману и расширяет её запас.",
+        about_en: "Improve your spellcraft to spend less mana and expand your reserves.",
         stat: "intellect",
         cross: &[],
         teacher_hint: "Наставники школ магии, Агна и Ингра.",
+        teacher_hint_en: "Learn from the schools of magic, Agna or Ingra.",
         milestones: &[
-            MilestoneDef { at: 25, text: "Быстрее восстановление после каста" },
-            MilestoneDef { at: 50, text: "Чары реже срываются" },
-            MilestoneDef { at: 75, text: "Долг маны бьёт мягче по своему здоровью" },
+            MilestoneDef {
+                at: 25, text: "Быстрее восстановление после каста", text_en: "Recover faster after casting"
+            },
+            MilestoneDef { at: 50, text: "Чары реже срываются", text_en: "Spells fail less often" },
+            MilestoneDef {
+                at: 75, text: "Долг маны бьёт мягче по своему здоровью", text_en: "Mana debt costs less health"
+            },
         ],
     },
 ];
@@ -239,19 +351,19 @@ pub fn legacy_skill_for(id: &str) -> &'static [&'static str] {
 
 pub fn grade_name(grade: u32) -> &'static str {
     match grade {
-        0 => "Не обучен",
-        1 => "Ученик",
-        2 => "Умелец",
-        _ => "Мастер",
+        0 => tr("Не обучен", "Untrained"),
+        1 => tr("Ученик", "Apprentice"),
+        2 => tr("Умелец", "Adept"),
+        _ => tr("Мастер", "Master"),
     }
 }
 
 pub fn rank_label(cap: u8) -> &'static str {
     match cap {
-        0..=20 => "Самоучка (порог 20)",
-        21..=40 => "Подмастерье (порог 40)",
-        41..=60 => "Мастер (порог 60)",
-        _ => "Грандмастер (порог 80+)",
+        0..=20 => tr("Самоучка (порог 20)", "Self-taught (threshold 20)"),
+        21..=40 => tr("Подмастерье (порог 40)", "Journeyman (threshold 40)"),
+        41..=60 => tr("Мастер (порог 60)", "Master (threshold 60)"),
+        _ => tr("Грандмастер (порог 80+)", "Grandmaster (threshold 80+)"),
     }
 }
 
@@ -289,26 +401,43 @@ pub fn is_trophy_item(id: &str) -> bool {
 }
 
 pub fn bonus_text(id: &str, lvl: f64) -> String {
-    let f = |n: f64| format!("{:.1}", n).replace('.', ",");
-    let weapon_summary = |style: &str| {
-        let dmg = (weapon_damage_mult_for(style, lvl) * 100.0).round() as i64;
-        let spd = (weapon_speed_mult_for(style, lvl) * 100.0).round() as i64;
-        format!("урон {dmg}%, скорость удара {spd}%")
-    };
     match id {
-        "onehand" => weapon_summary("onehand"),
-        "twohand" => weapon_summary("twohand"),
-        "dual" => weapon_summary("dual"),
-        "polearm" => weapon_summary("polearm"),
-        "archery" => format!("+{}% к урону стрелами", f(lvl * 0.8)),
-        "unarmed" => format!("+{} к урону кулаками", f(lvl * 0.12)),
-        "block" => format!("+{}% к силе контрудара", f(lvl * 1.2)),
-        "stealth" => format!("−{}% заметности, +{}% бэкстаб", f((lvl * 0.4).min(38.0)), f(lvl * 0.6)),
-        "lockpick" => format!("+{}% к шансу сохранить отмычку", f((lvl * 0.5).min(45.0))),
-        "pickpocket" => format!("+{}% к шансу кражи", f((lvl * 0.5).min(45.0))),
-        "alchemy" => format!("+{}% к действию зелий и бинтов", f(lvl * 0.6)),
-        "barter" => format!("−{}% на покупку, +{}% к продаже", f((lvl * 0.18).min(18.0)), f((lvl * 0.20).min(20.0))),
-        "sorcery" => format!("−{}% расхода маны, +{} к мане", f((lvl * 0.25).min(25.0)), ((lvl / 10.0).floor() * 3.0) as i64),
+        "onehand" | "twohand" | "dual" | "polearm" => {
+            let dmg = (weapon_damage_mult_for(id, lvl) * 100.0).round() as i64;
+            let spd = (weapon_speed_mult_for(id, lvl) * 100.0).round() as i64;
+            if is_ru() {
+                format!("урон {dmg}%, скорость удара {spd}%")
+            } else {
+                format!("{dmg}% damage, {spd}% attack speed")
+            }
+        }
+        "archery" => format!("+{}% {}", tenths(lvl * 0.8), tr("к урону стрелами", "arrow damage")),
+        "unarmed" => format!("+{} {}", tenths(lvl * 0.12), tr("к урону кулаками", "unarmed damage")),
+        "block" => format!("+{}% {}", tenths(lvl * 1.2), tr("к силе контрудара", "riposte damage")),
+        "stealth" => format!(
+            "−{}% {}, +{}% {}",
+            tenths((lvl * 0.4).min(38.0)),
+            tr("заметности", "visibility"),
+            tenths(lvl * 0.6),
+            tr("к урону в спину", "backstab damage")
+        ),
+        "lockpick" => format!("+{}% {}", tenths((lvl * 0.5).min(45.0)), tr("к шансу сохранить отмычку", "chance to keep your pick")),
+        "pickpocket" => format!("+{}% {}", tenths((lvl * 0.5).min(45.0)), tr("к шансу кражи", "pickpocket chance")),
+        "alchemy" => format!("+{}% {}", tenths(lvl * 0.6), tr("к действию зелий и бинтов", "potion and bandage potency")),
+        "barter" => format!(
+            "−{}% {}, +{}% {}",
+            tenths((lvl * 0.18).min(18.0)),
+            tr("на покупку", "buying price"),
+            tenths((lvl * 0.20).min(20.0)),
+            tr("к продаже", "selling price")
+        ),
+        "sorcery" => format!(
+            "−{}% {}, +{} {}",
+            tenths((lvl * 0.25).min(25.0)),
+            tr("расхода маны", "mana cost"),
+            ((lvl / 10.0).floor() * 3.0) as i64,
+            tr("к мане", "max mana")
+        ),
         _ => String::new(),
     }
 }
@@ -488,7 +617,7 @@ fn apply_one(
     let old_lvl = old.floor() as u32;
     let new_lvl = new.floor() as u32;
     if new_lvl > old_lvl {
-        report.leveled.push((def.name, new_lvl));
+        report.leveled.push((def.name(), new_lvl));
         // Каждые 5 полных уровней навыка — естественный прирост связанной характеристики на +1.
         if new_lvl / 5 > old_lvl / 5
             && let Some(st) = stat_defs.get(def.stat)

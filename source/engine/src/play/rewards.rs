@@ -1,6 +1,7 @@
 //! Плата, награда и её отметка либо записаны вместе, либо останутся до следующей попытки.
 use super::*;
 use crate::{hero::clean, pack::Pack, state::Progress};
+use saga_protocol::locale::tr;
 
 /// Сколько тактов (~3.5 с) показывать пачку наград в `saga:view["rewards"]`.
 pub const REWARD_SHOW_TICKS: u8 = 70;
@@ -47,10 +48,16 @@ impl RewardNotice {
     pub fn to_json(&self) -> serde_json::Value {
         let mut items = Vec::new();
         if self.gold > 0.0 {
-            items.push(saga_protocol::RewardItemDto::new(saga_protocol::RewardKind::Gold, format!("+{} з.", clean(self.gold))));
+            items.push(saga_protocol::RewardItemDto::new(
+                saga_protocol::RewardKind::Gold,
+                format!("+{} {}", clean(self.gold), tr("з.", "gold")),
+            ));
         }
         if self.xp > 0.0 {
-            items.push(saga_protocol::RewardItemDto::new(saga_protocol::RewardKind::Xp, format!("+{} опыта", clean(self.xp))));
+            items.push(saga_protocol::RewardItemDto::new(
+                saga_protocol::RewardKind::Xp,
+                format!("+{} {}", clean(self.xp), tr("опыта", "XP")),
+            ));
         }
         for (name, count) in &self.items {
             let text = if *count > 1 { format!("+ {name} ×{count}") } else { format!("+ {name}") };
@@ -278,7 +285,7 @@ impl Engine {
                         let mut label = self.translate_item(host, crate::windows::bare_item(id));
                         if let Some(make) = make {
                             label.push_str(" · ");
-                            label.push_str(make.name);
+                            label.push_str(saga_protocol::locale::finish(make.name));
                         }
                         plan.rewards.add_item(label, qty);
                     } else {
@@ -494,6 +501,18 @@ mod tests {
             power: 1.0,
             depth: 0,
             fleeting: false,
+        }
+    }
+
+    #[test]
+    fn reward_labels_follow_the_language_without_changing_amounts_or_sequence() {
+        let reward = RewardNotice { seq: 7, gold: 3., xp: 10., ..Default::default() };
+        for (ru, gold, xp) in [(false, "+3 gold", "+10 XP"), (true, "+3 з.", "+10 опыта")] {
+            saga_protocol::locale::set_russian(ru);
+            let row = reward.to_json();
+            assert_eq!(row["seq"], 7);
+            assert_eq!(row["items"][0], json!({"kind":"gold", "text":gold}));
+            assert_eq!(row["items"][1], json!({"kind":"xp", "text":xp}));
         }
     }
 

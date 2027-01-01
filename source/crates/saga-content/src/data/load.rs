@@ -56,15 +56,23 @@ pub struct Reader {
 
 impl Reader {
     pub fn file(&mut self, id: &str, bytes: &[u8]) {
+        match serde_json::from_slice::<Value>(bytes) {
+            Ok(v) => self.value(id, &v),
+            Err(e) => self.lib.problems.push(format!("{id}: не читается: {e}")),
+        }
+    }
+
+    pub(super) fn value(&mut self, id: &str, v: &Value) {
+        if super::locale::catalogue(id) {
+            return;
+        }
         let Some((space, path)) = id.split_once(':') else { return };
         let Some((kind, name)) = path.split_once('/') else {
             self.lib.problems.push(format!("{id}: файл должен лежать в папке вида (spell, scene, …)"));
             return;
         };
         let key = format!("{space}:{name}");
-        let result = serde_json::from_slice::<Value>(bytes)
-            .map_err(|e| format!("не читается: {e}"))
-            .and_then(|v| self.lib.add(space, kind, &key, &v, &mut self.stories));
+        let result = self.lib.add(space, kind, &key, v, &mut self.stories);
         if let Err(e) = result {
             self.lib.problems.push(format!("{space}/saga/{path}.json: {e}"));
         }
@@ -207,7 +215,7 @@ impl Library {
         if let Some(t) = self.story.as_ref().and_then(|s| s.texts.get(name)) {
             return t;
         }
-        TEXTS.iter().find(|(n, _)| *n == name).map_or("", |(_, t)| t)
+        TEXTS.iter().find(|(n, ..)| *n == name).map_or("", |(_, ru, en)| saga_ids::locale::tr(ru, en))
     }
 
     /// Место точки: x, y, z и поворот.
@@ -231,7 +239,8 @@ impl Library {
         let ranks = self.story.as_ref().map(|s| s.ranks.as_slice()).unwrap_or_default();
         let step = (if self.rules.practice > 0. { mastery } else { mastery + 1e-4 }).max(0.0) as usize;
         match ranks.len() {
-            0 => format!("ступень {step}"),
+            0 if saga_ids::locale::is_ru() => format!("ступень {step}"),
+            0 => format!("Rank {step}"),
             n => ranks[step.min(n - 1)].clone(),
         }
     }

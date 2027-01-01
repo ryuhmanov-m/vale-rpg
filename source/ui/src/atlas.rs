@@ -3,6 +3,7 @@ use crate::look::*;
 use crate::screen::Screen;
 use mod_api::GuiTexturedVertex;
 use mod_api::serde_json::Value;
+use saga_protocol::locale::tr;
 
 // Один и тот же масштаб обеих карт в map/cartography.py.
 const SIZE: usize = 512;
@@ -94,11 +95,14 @@ impl Screen {
         let side = (0.8 * h).min(w - 30.).min(h - 50.).floor();
         let title = text(&self.window["title"]).to_owned();
         let hint = if self.window["tier"] == "wilds" && self.atlas.zoom == 1. {
-            "Колесо, +/− — масштаб   ·   Крест — опасность   ·   Esc — свернуть"
+            tr(
+                "Колесо, +/− — масштаб   ·   Крест — опасность   ·   Esc — свернуть",
+                "Wheel, +/− to zoom   ·   Cross marks danger   ·   Esc to close",
+            )
         } else if self.atlas.zoom > 1. {
-            "Колесо, +/− — масштаб   ·   Тяни мышью   ·   Esc — свернуть"
+            tr("Колесо, +/− — масштаб   ·   Тяни мышью   ·   Esc — свернуть", "Wheel, +/− to zoom   ·   Drag to pan   ·   Esc to close")
         } else {
-            "Колесо, +/− — масштаб   ·   Esc — свернуть"
+            tr("Колесо, +/− — масштаб   ·   Esc — свернуть", "Wheel, +/− to zoom   ·   Esc to close")
         };
         let r = self.panel(p, [(side + 20.).max(278.), side + 31.], &title, hint);
         let x = (r[0] + (r[2] - side) / 2.).floor();
@@ -168,12 +172,13 @@ impl Screen {
         let mut bridge = None;
         let mut visible = Vec::new();
         for mark in marks {
-            if detail && mark["name"] == "Подлужье" {
+            if detail && village_mark(mark) {
                 continue;
             }
             let (Some(wx), Some(wz)) = (mark["x"].as_f64(), mark["z"].as_f64()) else { continue };
             if local
-                && !matches!(text(&mark["name"]), "Подлужье" | "Мост")
+                && !village_mark(mark)
+                && !bridge_mark(mark)
                 && !self.atlas.trail.as_ref().is_some_and(|path| path.contains(wx as f32, wz as f32))
             {
                 continue;
@@ -230,7 +235,7 @@ impl Screen {
                 continue;
             };
             occupied.push([tx - 2., ty - 2., w + 4., 12.]);
-            if name == "Мост" {
+            if bridge_mark(mark) {
                 bridge = Some(sy.min(ty));
             }
             p.d.fill([tx - 1., ty - 1., w + 2., 10.], 0xA8EF_DBB3);
@@ -241,7 +246,7 @@ impl Screen {
             && let Some(road) = bridge
             && road >= y + 14.
         {
-            let label = "Высокий Брод →";
+            let label = tr("Высокий Брод →", "High Ford →");
             let w = p.width(label);
             let x = (mx + side).min(x + viewport[2]) - w - 5.;
             let y = road - 13.;
@@ -254,7 +259,7 @@ impl Screen {
             [mx + side - 16., my + 4.]
         };
         if inside(viewport, north) && inside(viewport, [north[0] + 6., north[1] + 8.]) {
-            p.d.text("С", north, 0xFF6B_241A, false);
+            p.d.text(tr("С", "N"), north, 0xFF6B_241A, false);
         }
         let _ = p.d.pop_clip();
     }
@@ -318,11 +323,11 @@ impl MapView {
 fn village(p: &mut Pen, project: impl Fn(f32, f32) -> Option<[f32; 2]>, [left, top, width, height]: Rect) {
     // Входы village/* из spots/map.json. Подписи расходятся от площади наружу.
     for (name, wx, wz, align, dy) in [
-        ("Лечебница", -169.5, 27.5, -1, -3.),
-        ("Староста", -147.5, 26.5, 0, -16.),
-        ("Корчма", -121.5, 31.5, 1, -3.),
-        ("Лавка", -125.5, 59.5, -1, 4.),
-        ("Кузница", -105.5, 56.5, 1, 4.),
+        (tr("Лечебница", "Infirmary"), -169.5, 27.5, -1, -3.),
+        (tr("Староста", "Elder"), -147.5, 26.5, 0, -16.),
+        (tr("Корчма", "Inn"), -121.5, 31.5, 1, -3.),
+        (tr("Лавка", "Shop"), -125.5, 59.5, -1, 4.),
+        (tr("Кузница", "Forge"), -105.5, 56.5, 1, 4.),
     ] {
         let Some([x, y]) = project(wx, wz) else { continue };
         let w = p.width(name);
@@ -349,7 +354,7 @@ fn veil(p: &mut Pen, [x, y, w, h]: Rect, viewport: Rect) {
     for at in [x, x + w - 1.] {
         p.d.fill([at, y + 1., 1., h - 2.], edge);
     }
-    let label = "Неизведано";
+    let label = tr("Неизведано", "Unexplored");
     let at = (x + (w - p.width(label)) / 2.).floor();
     let pos = [at, (y + h / 2. - 4.).floor()];
     if inside(viewport, pos) {
@@ -370,4 +375,28 @@ fn explored_spots_join_without_revealing_side_paths_or_the_inside_of_the_walls()
     let mut doubled = steps.to_vec();
     doubled.extend(steps);
     assert_eq!(Trail::new(&doubled, false).strips, mask.strips);
+}
+
+// Старые снимки окна ещё не присылали идентификаторы точек.
+fn village_mark(mark: &Value) -> bool {
+    match mark["spot"].as_str() {
+        Some(spot) => spot == "village/center",
+        None => matches!(text(&mark["name"]), "Подлужье" | "Podluzhye"),
+    }
+}
+fn bridge_mark(mark: &Value) -> bool {
+    match mark["spot"].as_str() {
+        Some(spot) => spot == "town/bridge",
+        None => matches!(text(&mark["name"]), "Мост" | "Bridge"),
+    }
+}
+
+#[test]
+fn map_filter_uses_spot_ids_even_when_titles_change() {
+    use mod_api::serde_json::json;
+
+    assert!(village_mark(&json!({"spot":"village/center", "name":"Renamed"})));
+    assert!(bridge_mark(&json!({"spot":"town/bridge", "name":"High Ford crossing"})));
+    assert!(!bridge_mark(&json!({"spot":"other/bridge", "name":"Мост"})));
+    assert!(bridge_mark(&json!({"name":"Bridge"})));
 }

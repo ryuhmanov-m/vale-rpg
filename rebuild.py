@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the published Vale release, or rebuild its six WebAssembly modules locally."""
+"""Verify the bilingual Vale release, or rebuild its six WebAssembly modules locally."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -45,7 +45,15 @@ def checked_module(data, name):
 
 def original(pack, release):
     raw = pack.read_bytes()
-    require(digest(raw) == release["sha256"], "Use the original vale.mrpack from this release as input.")
+    sha = digest(raw)
+    editions = release["editions"]
+    language = next((code for code, meta in editions.items() if meta["sha256"] == sha), None)
+    require(language in ("en_us", "ru_ru"), "Use the original vale.mrpack or vale-ru.mrpack for this release.")
+    release["language"] = language
+    release.update(editions[language])
+    for key in release["overrides"]:
+        require(not Path(key).is_absolute() and ".." not in Path(key).parts, "Invalid locale input")
+        require((SOURCE / key).is_file(), f"Unknown locale input: {key}")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         names = z.namelist()
         require(len(names) == len(set(names)), "Duplicate archive entry")
@@ -74,7 +82,9 @@ def verify(release, raw):
             base = SOURCE / meta["source"]
             with zipfile.ZipFile(io.BytesIO(z.read(PACK_DIR + name + ".hmod"))) as mod:
                 for key in set(mod.namelist()) - {"uses.json", "mod.wasm"}:
-                    require((base / key).read_bytes() == mod.read(key), f"{name}: different {key}")
+                    relative = (Path(meta["source"]) / key).as_posix()
+                    folder = ROOT / "localized" / release["language"] if relative in release["overrides"] else SOURCE
+                    require((folder / relative).read_bytes() == mod.read(key), f"{name}: different {key}")
                 wasm = mod.read("mod.wasm")
                 for key in meta["embedded"]:
                     data = (base / key).read_bytes()
@@ -111,7 +121,7 @@ def package(raw, output, modules):
     with zipfile.ZipFile(io.BytesIO(raw)) as src, zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as target:
         index = json.loads(src.read("modrinth.index.json"))
         index["versionId"] = "local-" + digest(b"".join(modules[k] for k in sorted(modules)))[:12]
-        index["name"] = "Долина " + index["versionId"]
+        index["name"] = index["name"].rsplit(" ", 1)[0] + " " + index["versionId"]
         replacements = {PACK_DIR + name + ".hmod": value for name, value in modules.items()}
         replacements["modrinth.index.json"] = json.dumps(index).encode()
         for entry in src.infolist():
@@ -127,6 +137,8 @@ def rebuild(release, raw, api, output, jobs):
     with tempfile.TemporaryDirectory(prefix="vale-") as temp:
         stage = Path(temp)
         shutil.copytree(SOURCE, stage, dirs_exist_ok=True, ignore=SKIP)
+        for key in release["overrides"]:
+            shutil.copyfile(ROOT / "localized" / release["language"] / key, stage / key)
         if api:
             require(not stage.resolve().is_relative_to(api), "Use the API directory, not its parent or the temp root.")
             shutil.copytree(api, stage / "local-api", ignore=SKIP)
@@ -146,7 +158,7 @@ def rebuild(release, raw, api, output, jobs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path, help="The original vale.mrpack from this release")
+    parser.add_argument("archive", type=Path, help="The original vale.mrpack or vale-ru.mrpack")
     parser.add_argument("--check", action="store_true", help="Check the archive and unmodified inputs without compiling")
     parser.add_argument("--api", type=Path, help="Rebuild against your copy of the Horizon API source")
     parser.add_argument("--jobs", type=int, choices=range(1, 7), default=1, help="Concurrent module builds (default 1)")

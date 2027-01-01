@@ -4,6 +4,7 @@
 
 pub mod attachments;
 pub mod camera_fx;
+pub use saga_ids::locale;
 pub mod rewards;
 pub mod swings;
 pub mod ui_command;

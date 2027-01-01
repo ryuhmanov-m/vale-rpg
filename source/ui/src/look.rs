@@ -3,6 +3,18 @@ use mod_api::serde_json::Value;
 use mod_api::{CursorShape, DrawContext};
 use std::collections::HashMap;
 
+/// Оба шаблона проверяет компилятор. Форматируется только выбранный язык.
+macro_rules! local_format {
+    ($ru:literal, $en:literal $(, $arg:expr)* $(,)?) => {
+        if saga_protocol::locale::is_ru() {
+            format!($ru $(, $arg)*)
+        } else {
+            format!($en $(, $arg)*)
+        }
+    };
+}
+pub(crate) use local_format;
+
 pub const TEXT: u32 = 0xFFF2_EAD9;
 pub const DIM: u32 = 0xFFB9_B5AA;
 pub const FAINT: u32 = 0xFF99_968E;
@@ -258,13 +270,14 @@ pub fn list(v: &Value) -> &[Value] {
     v.as_array().map_or(&[], Vec::as_slice)
 }
 
-/// «12 480»: длинные числа с пробелом.
+/// Разделитель тысяч: «12 480» или «12,480».
 pub fn money(n: i64) -> String {
-    let digits = n.abs().to_string();
+    let digits = n.unsigned_abs().to_string();
+    let separator = if saga_protocol::locale::is_ru() { ' ' } else { ',' };
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i) % 3 == 0 {
-            out.push(' ');
+            out.push(separator);
         }
         out.push(c);
     }

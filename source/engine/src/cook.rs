@@ -7,6 +7,7 @@ use crate::state;
 use crate::windows::Window;
 use mod_api::serde_json::json;
 use mod_api::*;
+use saga_protocol::locale::tr;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
@@ -129,9 +130,9 @@ impl Engine {
             let mut ctx = self.story_ctx(host, player);
             ctx.pos = middle(at);
             self.command(host, &ctx, "playsound minecraft:block.campfire.crackle player @a ~ ~ ~ 0.6 1.0");
-            let _ = player.action_bar(host, colored("Тепло от огня согрело руки", "#e8b060"));
+            let _ = player.action_bar(host, colored(tr("Тепло от огня согрело руки", "The fire warms your hands"), "#e8b060"));
         } else {
-            let _ = player.action_bar(host, colored("Ты уже недавно согрелся у огня", "#c8b890"));
+            let _ = player.action_bar(host, colored(tr("Ты уже недавно согрелся у огня", "You're still warm from the fire"), "#c8b890"));
         }
     }
 
@@ -158,9 +159,9 @@ impl Engine {
         for (i, (_, r)) in recipes.iter().enumerate() {
             let label = recipe_title(host, r);
             let cnt = if r.count > 1 { format!(" ×{}", r.count) } else { String::new() };
-            answers.push(json!({ "n": 1000 + i as i64, "text": format!("Сварить: {label}{cnt}"), "mark": null }));
+            answers.push(json!({ "n": 1000 + i as i64, "text": format!("{}: {label}{cnt}", tr("Сварить", "Brew")), "mark": null }));
         }
-        answers.push(json!({ "n": -2, "text": "Погреться у огня", "mark": null }));
+        answers.push(json!({ "n": -2, "text": tr("Погреться у огня", "Warm up by the fire"), "mark": null }));
         answers.push(json!({ "n": -1, "text": lib.text("close"), "mark": "end" }));
         self.live(player.uuid(), |l| l.partner = None);
         let items = raw.into_iter().map(|r| (r.0, r.1)).collect();
@@ -182,20 +183,23 @@ impl Engine {
         }
         let recipes = self.brewable(host, player, "cauldron");
         if recipes.is_empty() {
-            let _ = player.action_bar(host, colored("Для варки в котле не хватает трав или выучки", "#c8b890"));
+            let _ = player.action_bar(
+                host,
+                colored(tr("Для варки в котле не хватает трав или выучки", "You lack the herbs or skill to brew anything"), "#c8b890"),
+            );
             return true;
         }
         let mut answers = Vec::new();
         for (i, (_, r)) in recipes.iter().enumerate() {
             let label = recipe_title(host, r);
             let cnt = if r.count > 1 { format!(" ×{}", r.count) } else { String::new() };
-            answers.push(json!({ "n": 1000 + i as i64, "text": format!("Сварить: {label}{cnt}"), "mark": null }));
+            answers.push(json!({ "n": 1000 + i as i64, "text": format!("{}: {label}{cnt}", tr("Сварить", "Brew")), "mark": null }));
         }
         answers.push(json!({ "n": -1, "text": lib.text("close"), "mark": "end" }));
         self.live(player.uuid(), |l| l.partner = None);
         let recipe_ids = recipes.into_iter().map(|(id, _)| id).collect();
         let id = self.open(host, player, Window::Cook { fire: at, cauldron: true, items: Vec::new(), recipes: recipe_ids });
-        let v = json!({ "id": id, "kind": "talk", "title": "Котёл", "npc": null, "text": ["Что сварить?"], "answers": answers, "locked": false });
+        let v = json!({ "id": id, "kind": "talk", "title": tr("Котёл", "Cauldron"), "npc": null, "text": [tr("Что сварить?", "What will you brew?")], "answers": answers, "locked": false });
         self.publish_window(host, player, v);
         true
     }
@@ -229,12 +233,12 @@ impl Engine {
             if (crate::mastery::level_f(&st, "alchemy") as u32) < recipe.alchemy
                 || !recipe.ingredients.iter().all(|(item, &need)| self.count_item(host, player, item) >= need)
             {
-                let _ = player.action_bar(host, colored("Не хватает нужных ингредиентов", "#d04040"));
+                let _ = player.action_bar(host, colored(tr("Не хватает нужных ингредиентов", "Missing ingredients"), "#d04040"));
                 return;
             }
             let ctx = self.story_ctx(host, player);
             self.command(host, &ctx, "saga_moves play gather");
-            let _ = player.action_bar(host, colored("Варится…", "#e8b060"));
+            let _ = player.action_bar(host, colored(tr("Варится…", "Brewing…"), "#e8b060"));
             let ready = self.now() + recipe.time.max(10);
             COOKS.lock().unwrap().insert(player.uuid(), Cooking { station: fire, cauldron, batch: Batch::Brew(recipe), ready });
             return;
@@ -344,7 +348,7 @@ impl Engine {
                         self.tidy(host, player);
                         self.practice(host, player, "alchemy", 0.45);
                         let title = recipe_title(host, &recipe);
-                        let suffix = if saved_herb.is_some() { " (трава сбереглась!)" } else { "" };
+                        let suffix = if saved_herb.is_some() { tr(" (трава сбереглась!)", " (herb saved!)") } else { "" };
                         let msg = if recipe.count > 1 { format!("{title} ×{}{suffix}", recipe.count) } else { format!("{title}{suffix}") };
                         let _ = player.action_bar(host, colored(&msg, "#a8d070"));
                         self.command(host, &ctx, "playsound minecraft:block.brewing_stand.brew player @a ~ ~ ~ 0.55 1.1");

@@ -4,6 +4,7 @@ use crate::state;
 use crate::windows::Window;
 use mod_api::serde_json::json;
 use mod_api::*;
+use saga_protocol::locale::tr;
 
 // Шаг 24 даёт перекрытие открытых участков даже на диагоналях. Вся строка
 // занимает один флаг из 37 бит, точно представимый числом сохранения.
@@ -30,6 +31,52 @@ fn trail(s: &state::State) -> Vec<[i32; 2]> {
         }
     }
     squares
+}
+
+fn map_marks(lib: &crate::data::Library, tier: &str, full: bool, explored: &[[i32; 2]]) -> Vec<mod_api::serde_json::Value> {
+    let mut marks = Vec::new();
+    let mut mark = |spot: &str, name: &str, kind: &str| {
+        if let Some(&[x, _, z, _]) = lib.spots.get(spot) {
+            marks.push(json!({"spot": spot, "name": name, "x": x, "z": z, "kind": kind}));
+        }
+    };
+    mark("village/center", tr("Подлужье", "Podluzhye"), "town");
+    mark("town/bridge", tr("Мост", "Bridge"), "place");
+    if tier != "village" {
+        if full || explored.iter().any(|&[x, z]| (115..=185).contains(&x) && (-40..=35).contains(&z)) {
+            mark("town/square", tr("Высокий Брод", "High Ford"), "town");
+        }
+        for (spot, name) in [
+            ("inn/yard", tr("Три Подковы", "Three Horseshoes")),
+            ("apiary/yard", tr("Пасека", "Apiary")),
+            ("loggers/camp", tr("Лесорубы", "Loggers")),
+            ("river/mill", tr("Мельница", "Mill")),
+            ("fishers/pier", tr("Рыбаки", "Fishers")),
+            ("swamp/mushrooms", tr("Болото", "Marsh")),
+            ("blackwood/heart", tr("Чёрный лес", "Blackwood")),
+            ("hills/cave", tr("Холмы", "Hills")),
+            ("quarry/pit", tr("Карьер", "Quarry")),
+            ("barrows/field", tr("Курганы", "Barrows")),
+            ("ruins/heart", tr("Руины", "Ruins")),
+            ("tower/foot", tr("Башня", "Tower")),
+            ("pass/gate", tr("Снежная застава", "Snow Outpost")),
+        ] {
+            mark(spot, name, "place");
+        }
+    }
+    if tier == "wilds" {
+        for (spot, name) in [
+            ("swamp/troll", tr("Тролль", "Troll")),
+            ("forest/bear_den", tr("Берлога", "Bear den")),
+            ("hills/goblins", tr("Гоблины", "Goblins")),
+            ("blackwood/den", tr("Волки", "Wolves")),
+            ("barrows/great", tr("Курган", "Barrow")),
+            ("oldroad/camp", tr("Разбойники", "Bandits")),
+        ] {
+            mark(spot, name, "danger");
+        }
+    }
+    marks
 }
 
 impl Engine {
@@ -74,12 +121,12 @@ impl Engine {
             if first {
                 if !book.stat.is_empty() && book.by != 0.0 {
                     let stat_name = lib.stats.get(&book.stat).map_or(book.stat.as_str(), |x| x.name.as_str());
-                    gained = format!("Усвоено: {stat_name} +{}", book.by.round() as i64);
+                    gained = format!("{}: {stat_name} +{}", tr("Усвоено", "Learned"), book.by.round() as i64);
                     self.temper(host, player);
                     player.play_sound(host, "minecraft:entity.player.levelup", SoundSource::Players, 0.35, 1.45);
                     let _ = player.action_bar(host, colored(&gained, "#e8c872"));
                 } else if !book.set.is_empty() {
-                    gained = "Заметка сохранена в памяти".into();
+                    gained = tr("Заметка сохранена в памяти", "Committed to memory").into();
                     let _ = player.action_bar(host, colored(&gained, "#e8c872"));
                 }
             }
@@ -111,9 +158,9 @@ impl Engine {
     /// Открывает физическую карту местности (купленную или найденную в мире).
     pub fn open_map_item(&self, host: &mut dyn ServerHost, player: PlayerRef, item_id: &str) -> bool {
         let (tier, title) = match item_id {
-            "common:map_village" => ("village", "Карта округи Подлужья"),
-            "common:map" => ("vale", "Карта Долины"),
-            "common:map_wilds" => ("wilds", "Охотничья карта пустошей"),
+            "common:map_village" => ("village", tr("Карта округи Подлужья", "Podluzhye and its surroundings")),
+            "common:map" => ("vale", tr("Карта Долины", "Map of the Vale")),
+            "common:map_wilds" => ("wilds", tr("Охотничья карта пустошей", "Hunter's map of the wilds")),
             _ => return false,
         };
         let pos = player.entity().position(host).unwrap_or([0.0, 70.0, 0.0]);
@@ -131,48 +178,7 @@ impl Engine {
             // Окно можно открыть и между двумя отметками пути.
             explored.push([pos[0].round() as i32, pos[2].round() as i32]);
         }
-        let mut marks = Vec::new();
-        let mut mark = |spot: &str, name: &str, kind: &str| {
-            if let Some(&[x, _, z, _]) = lib.spots.get(spot) {
-                marks.push(json!({"name": name, "x": x, "z": z, "kind": kind}));
-            }
-        };
-        mark("village/center", "Подлужье", "town");
-        mark("town/bridge", "Мост", "place");
-        if tier != "village" {
-            if full || explored.iter().any(|&[x, z]| (115..=185).contains(&x) && (-40..=35).contains(&z)) {
-                mark("town/square", "Высокий Брод", "town");
-            }
-            for (spot, name) in [
-                ("inn/yard", "Три Подковы"),
-                ("apiary/yard", "Пасека"),
-                ("loggers/camp", "Лесорубы"),
-                ("river/mill", "Мельница"),
-                ("fishers/pier", "Рыбаки"),
-                ("swamp/mushrooms", "Болото"),
-                ("blackwood/heart", "Чёрный лес"),
-                ("hills/cave", "Холмы"),
-                ("quarry/pit", "Карьер"),
-                ("barrows/field", "Курганы"),
-                ("ruins/heart", "Руины"),
-                ("tower/foot", "Башня"),
-                ("pass/gate", "Снежная застава"),
-            ] {
-                mark(spot, name, "place");
-            }
-        }
-        if tier == "wilds" {
-            for (spot, name) in [
-                ("swamp/troll", "Тролль"),
-                ("forest/bear_den", "Берлога"),
-                ("hills/goblins", "Гоблины"),
-                ("blackwood/den", "Волки"),
-                ("barrows/great", "Курган"),
-                ("oldroad/camp", "Разбойники"),
-            ] {
-                mark(spot, name, "danger");
-            }
-        }
+        let marks = map_marks(&lib, tier, full, &explored);
         player.play_sound(host, "minecraft:item.book.page_turn", SoundSource::Players, 0.75, 1.0);
         let token = self.open(host, player, Window::Map);
         self.publish_window(
@@ -214,4 +220,19 @@ fn passing_the_mountains_does_not_chart_the_city_or_the_whole_north() {
     remember(&mut state, square([285., 125., -286.]));
     assert_eq!(trail(&state), [[288, -288], [-432, 144], [-384, 144], [432, 144]]);
     assert_eq!(state.flag("~map:east"), 1.);
+}
+
+#[test]
+fn map_identifies_a_spot_independently_of_its_caption() {
+    let mut lib = crate::data::Library::default();
+    lib.spots.insert("village/center".into(), [13., 64., 88., 0.]);
+    lib.spots.insert("town/bridge".into(), [32., 64., 14., 0.]);
+    for (ru, village, bridge) in [(false, "Podluzhye", "Bridge"), (true, "Подлужье", "Мост")] {
+        saga_protocol::locale::set_russian(ru);
+        let marks = map_marks(&lib, "village", false, &[]);
+        assert_eq!(marks[0]["spot"], "village/center");
+        assert_eq!(marks[0]["name"], village);
+        assert_eq!(marks[1]["spot"], "town/bridge");
+        assert_eq!(marks[1]["name"], bridge);
+    }
 }

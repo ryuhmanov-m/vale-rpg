@@ -73,7 +73,8 @@ impl Hooks for Mod {
             return;
         }
         let Ok(place) = Identifier::parse("saga_autumn:assets/saga_autumn/resourcepacks/autumn") else { return };
-        let mut pack = PackRegistration::new(place, PackType::ClientResources, Text::literal("Поздняя осень"));
+        let title = Text::translate_with_fallback("pack.saga_mood.autumn", "Late Autumn", vec![]);
+        let mut pack = PackRegistration::new(place, PackType::ClientResources, title);
         (pack.always_active, pack.hidden) = (true, true);
         let _ = event.packs.add_pack_finders(pack);
     }

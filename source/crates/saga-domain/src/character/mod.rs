@@ -10,6 +10,7 @@ use crate::magic::InnatePolicy;
 use saga_content::data::Stat;
 use saga_content::rules::{DAY, Rules};
 use saga_ids::WorldClock;
+use saga_ids::locale::{is_ru, tr};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -295,26 +296,79 @@ pub fn when_label(clock: f64) -> String {
     let day = day_index(clock) + 1;
     let h = hour(clock);
     let part = if (5.0..11.0).contains(&h) {
-        "утро"
+        tr("утро", "morning")
     } else if (11.0..17.0).contains(&h) {
-        "день"
+        tr("день", "daytime")
     } else if (17.0..22.0).contains(&h) {
-        "вечер"
+        tr("вечер", "evening")
     } else {
-        "ночь"
+        tr("ночь", "night")
     };
-    format!("День {day}, {part}")
+    format!("{} {day}, {part}", tr("День", "Day"))
+}
+
+fn tenths(n: f64) -> String {
+    let value = format!("{n:.1}");
+    if is_ru() { value.replace('.', ",") } else { value }
 }
 
 /// Компактное форматирование числа для интерфейса (целое, если дробная часть < 0.05).
 pub fn clean_number(n: f64) -> String {
-    if n.fract().abs() < 0.05 { format!("{n:.0}") } else { format!("{n:.1}") }
+    if n.fract().abs() < 0.05 { format!("{n:.0}") } else { tenths(n) }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use saga_content::data::Subject;
+
+    #[test]
+    fn skill_text_follows_language_without_changing_progress() {
+        use saga_ids::locale::set_russian;
+        let mut practices = BTreeMap::new();
+        for russian in [false, true] {
+            set_russian(russian);
+            for skill in SKILLS {
+                let bonus = bonus_text(skill.id, 31.0);
+                let texts = [skill.name(), skill.about(), skill.teacher_hint(), &bonus];
+                for text in texts.into_iter().chain(skill.milestones.iter().map(|m| m.text())) {
+                    assert!(!text.trim().is_empty(), "{}", skill.id);
+                    assert_eq!(text.chars().any(|c| ('А'..='я').contains(&c)), russian, "{text}");
+                    assert_eq!(text.chars().any(|c| c.is_ascii_alphabetic()), !russian, "{text}");
+                }
+            }
+            let report = gain_practice(&mut practices, &BTreeMap::new(), &mut BTreeMap::new(), &BTreeMap::new(), "archery", 1.2);
+            let (name, level) = report.leveled[0];
+            assert_eq!(name, if russian { "Стрельба из лука" } else { "Archery" });
+            assert_eq!(level, if russian { 2 } else { 1 });
+            assert_eq!(practices.len(), 1);
+            assert_eq!(clean_number(2.5), if russian { "2,5" } else { "2.5" });
+            assert_eq!(bonus_text("archery", 1.0), if russian { "+0,8% к урону стрелами" } else { "+0.8% arrow damage" });
+        }
+    }
+
+    #[test]
+    fn equipment_and_effect_labels_follow_language_without_rewriting_saved_values() {
+        use crate::magic::{ElementalTag, ElementalTarget, evaluate_synergy};
+        use saga_ids::locale::{finish, set_russian};
+
+        let temper = Temper { balance: "heavy".into(), silver: true };
+        let make = workmanship::variant("common:sword_guard", 2).unwrap();
+        let saved = serde_json::to_string(&temper).unwrap();
+        set_russian(false);
+        assert_eq!(finish(make.name), "Fine edge");
+        assert_eq!(temper.label(), "Weighted · Silvered");
+        assert_eq!(Oil::Pitch.label(), "Fire Pitch");
+        assert_eq!(when_label(2.0 * DAY + 13000.0), "Day 3, evening");
+        assert_eq!(grade_name(2), "Adept");
+        assert_eq!(rank_label(40), "Journeyman (threshold 40)");
+        let target = ElementalTarget { is_oiled: true, ..Default::default() };
+        assert_eq!(evaluate_synergy(ElementalTag::Fire, target).action_bar, Some(("Oil ignites! (+30%)", "#f08030")));
+        set_russian(true);
+        assert_eq!(finish(make.name), "Тонкая заточка");
+        assert_eq!(temper.label(), "Утяжелённый · Посеребрённый");
+        assert_eq!(serde_json::to_string(&temper).unwrap(), saved);
+    }
 
     fn test_stats_defs() -> BTreeMap<String, Stat> {
         let mut defs = BTreeMap::new();

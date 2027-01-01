@@ -1,0 +1,13 @@
+id = "saga_camera"
+name = "Saga: Camera"
+version = "0.1.0"
+description = "Over-the-shoulder camera with adjustable side and distance."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "59df9b094041693d7be095a3e09b86e435b95e4430d6145a33cfdd19952a3e04b4f3797c9742dd216f92443f6956e1a83436dc83609d733252b5bc7a051d8199"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

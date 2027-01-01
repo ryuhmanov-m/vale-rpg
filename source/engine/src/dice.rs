@@ -4,6 +4,7 @@ use crate::state;
 use crate::windows::Window;
 use mod_api::serde_json::{Value, json};
 use mod_api::*;
+use saga_protocol::locale::tr;
 
 fn die(roll: f64) -> u8 {
     ((roll * 6.0).floor() as u8).clamp(0, 5) + 1
@@ -12,6 +13,18 @@ fn die(roll: f64) -> u8 {
 /// Счёт пары костей: дубль всегда бьёт не-дубль, иначе сумма.
 pub fn score(pair: [u8; 2]) -> (u8, u8) {
     (u8::from(pair[0] == pair[1]), pair[0] + pair[1])
+}
+
+/// Цвет итога зависит от счёта, а не от языка надписи. До расчёта победителя нет.
+fn result_code(phase: u8, mine: [u8; 2], theirs: [u8; 2]) -> &'static str {
+    if phase != 2 {
+        return "";
+    }
+    match score(mine).cmp(&score(theirs)) {
+        std::cmp::Ordering::Greater => "win",
+        std::cmp::Ordering::Equal => "draw",
+        std::cmp::Ordering::Less => "loss",
+    }
 }
 
 impl Engine {
@@ -38,7 +51,7 @@ impl Engine {
         outcome: &str,
     ) {
         let lib = self.lib();
-        let name = lib.npcs.get(&npc).map_or("Игрок", |n| n.name.as_str()).to_string();
+        let name = lib.npcs.get(&npc).map_or(tr("Игрок", "Player"), |n| n.name.as_str()).to_string();
         let gold = state::load(host, player.uuid()).gold;
         let token = self.open(host, player, Window::Dice { npc, bets: bets.clone(), bet, mine, theirs, phase });
         self.publish_window(
@@ -47,7 +60,7 @@ impl Engine {
             json!({
                 "id": token,
                 "kind": "dice",
-                "title": format!("Кости · {name}"),
+                "title": format!("{} · {name}", tr("Кости", "Dice")),
                 "gold": gold,
                 "bets": bets,
                 "bet": bet,
@@ -55,6 +68,7 @@ impl Engine {
                 "theirs": theirs,
                 "phase": phase,
                 "outcome": outcome,
+                "result": result_code(phase, mine, theirs),
             }),
         );
     }
@@ -76,7 +90,7 @@ impl Engine {
                     true
                 });
                 if !paid {
-                    let _ = player.action_bar(host, colored("Не хватает золота", "#d04040"));
+                    let _ = player.action_bar(host, colored(tr("Не хватает золота", "Not enough gold"), "#d04040"));
                     return;
                 }
                 mine = [die(self.roll()), die(self.roll())];
@@ -109,13 +123,13 @@ impl Engine {
             std::cmp::Ordering::Greater => {
                 state::change(host, player.uuid(), |s| s.gold += bet * 2.0);
                 crate::sound::earned(self, host, player, bet);
-                format!("В кости выиграно: +{} з.", bet.round() as i64)
+                format!("{}: +{} {}", tr("В кости выиграно", "Won at dice"), bet.round() as i64, tr("з.", "gold"))
             }
             std::cmp::Ordering::Equal => {
                 state::change(host, player.uuid(), |s| s.gold += bet);
-                "Ничья в кости — ставка вернулась".into()
+                tr("Ничья в кости — ставка вернулась", "Draw at dice. Your stake was returned.").into()
             }
-            std::cmp::Ordering::Less => format!("В кости проиграно: {} з.", bet.round() as i64),
+            std::cmp::Ordering::Less => format!("{}: {} {}", tr("В кости проиграно", "Lost at dice"), bet.round() as i64, tr("з.", "gold")),
         };
         let _ = player.action_bar(host, colored(&note, "#e8c872"));
     }
@@ -140,16 +154,16 @@ impl Engine {
             std::cmp::Ordering::Greater => {
                 state::change(host, player.uuid(), |s| s.gold += bet * 2.0);
                 player.play_sound(host, "minecraft:entity.experience_orb.pickup", SoundSource::Players, 0.5, 1.25);
-                format!("Выигрыш: +{} з.", bet.round() as i64)
+                format!("{}: +{} {}", tr("Выигрыш", "You won"), bet.round() as i64, tr("з.", "gold"))
             }
             std::cmp::Ordering::Equal => {
                 state::change(host, player.uuid(), |s| s.gold += bet);
                 player.play_sound(host, "minecraft:block.wood.hit", SoundSource::Players, 0.5, 1.0);
-                "Ничья — ставки вернулись".into()
+                tr("Ничья — ставки вернулись", "Draw. Stakes returned.").into()
             }
             std::cmp::Ordering::Less => {
                 player.play_sound(host, "minecraft:block.wooden_button.click_off", SoundSource::Players, 0.6, 0.8);
-                format!("Проигрыш: −{} з.", bet.round() as i64)
+                format!("{}: −{} {}", tr("Проигрыш", "You lost"), bet.round() as i64, tr("з.", "gold"))
             }
         };
         self.publish_dice(host, player, npc, bets, bet, mine, theirs, 2, &outcome);
@@ -159,6 +173,15 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn results_do_not_depend_on_the_translated_message() {
+        assert_eq!(result_code(0, [0, 0], [0, 0]), "");
+        assert_eq!(result_code(1, [6, 6], [1, 2]), "");
+        assert_eq!(result_code(2, [1, 1], [5, 6]), "win");
+        assert_eq!(result_code(2, [3, 4], [1, 6]), "draw");
+        assert_eq!(result_code(2, [4, 6], [1, 1]), "loss");
+    }
 
     #[test]
     fn doubles_beat_higher_non_doubles() {

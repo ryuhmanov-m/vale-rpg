@@ -2,6 +2,7 @@
 //! огонь по маслу и болотному троллю, свет против тьмы и тьма против света).
 
 use crate::character::gear::is_undead_or_mire;
+use saga_ids::locale::tr;
 use serde::{Deserialize, Serialize};
 
 /// Стихийный тег заклинания или природной склонности цели.
@@ -120,7 +121,7 @@ pub fn evaluate_synergy(attack: ElementalTag, target: ElementalTarget) -> Elemen
             damage_mult: 1.35,
             slowness: Some((4, 1)),
             particle: Some("minecraft:snowflake"),
-            action_bar: Some(("Лёд по воде! (+35%)", "#8cd0f0")),
+            action_bar: Some((tr("Лёд по воде! (+35%)", "Water freezes! (+35%)"), "#8cd0f0")),
             ..ElementalReaction::NONE
         },
         ElementalTag::Water => {
@@ -132,13 +133,13 @@ pub fn evaluate_synergy(attack: ElementalTag, target: ElementalTarget) -> Elemen
             ignite_ticks: Some(100),
             clear_regeneration: true,
             particle: Some("minecraft:flame"),
-            action_bar: Some(("Огонь сбил регенерацию тролля!", "#e8c872")),
+            action_bar: Some((tr("Огонь сбил регенерацию тролля!", "Fire stopped the troll's healing!"), "#e8c872")),
             ..ElementalReaction::NONE
         },
         ElementalTag::Fire if target.is_regenerating_troll => ElementalReaction {
             kind: ReactionKind::CauterizeTroll,
             clear_regeneration: true,
-            action_bar: Some(("Огонь сбил регенерацию тролля!", "#e8c872")),
+            action_bar: Some((tr("Огонь сбил регенерацию тролля!", "Fire stopped the troll's healing!"), "#e8c872")),
             ..ElementalReaction::NONE
         },
         ElementalTag::Fire if target.is_oiled => ElementalReaction {
@@ -146,21 +147,21 @@ pub fn evaluate_synergy(attack: ElementalTag, target: ElementalTarget) -> Elemen
             damage_mult: 1.30,
             ignite_ticks: Some(100),
             particle: Some("minecraft:flame"),
-            action_bar: Some(("Масло вспыхнуло! (+30%)", "#f08030")),
+            action_bar: Some((tr("Масло вспыхнуло! (+30%)", "Oil ignites! (+30%)"), "#f08030")),
             ..ElementalReaction::NONE
         },
         ElementalTag::Light if target.affinity == ElementalTag::Shadow || target.is_undead_or_mire => ElementalReaction {
             kind: ReactionKind::PurifyShadow,
             damage_mult: 1.25,
             particle: Some("minecraft:end_rod"),
-            action_bar: Some(("Свет обжигает тьму! (+25%)", "#f8e080")),
+            action_bar: Some((tr("Свет обжигает тьму! (+25%)", "Light burns the darkness! (+25%)"), "#f8e080")),
             ..ElementalReaction::NONE
         },
         ElementalTag::Shadow if target.affinity == ElementalTag::Light => ElementalReaction {
             kind: ReactionKind::EclipseLight,
             damage_mult: 1.20,
             particle: Some("minecraft:sculk_charge_pop"),
-            action_bar: Some(("Тьма гасит свет! (+20%)", "#a070d0")),
+            action_bar: Some((tr("Тьма гасит свет! (+20%)", "Darkness snuffs out the light! (+20%)"), "#a070d0")),
             ..ElementalReaction::NONE
         },
         _ => ElementalReaction::NONE,

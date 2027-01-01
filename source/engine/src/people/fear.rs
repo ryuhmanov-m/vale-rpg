@@ -3,6 +3,7 @@ use super::watch::{ACCIDENTAL_HIT_WARN_TICKS, NpcWarn};
 use super::*;
 use crate::law::{district, inside, visible};
 use crate::play::look;
+use saga_protocol::locale::tr;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ThreatReaction {
@@ -105,7 +106,7 @@ impl Engine {
                 }
                 ThreatReaction::Flee => {
                     if self.start_flight(host, p, &id, e) {
-                        self.say_line(host, p, n, "alarm", "Караул!");
+                        self.say_line(host, p, n, "alarm", tr("Караул!", "Guards!"));
                         break;
                     }
                 }

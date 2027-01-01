@@ -1,0 +1,12 @@
+id = "saga_mood"
+name = "Saga: Late Autumn"
+version = "0.1.0"
+description = "Autumn foliage, falling leaves, lighting and mist."
+authors = []
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "45293c025c1032f4db619efab69e43645d37d202a67901d69d30b25b56221bcdc42aad325d87ba3fb829f34bb0d4527402caee85150d86a76682486fe3ccd1d4"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

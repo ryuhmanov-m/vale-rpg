@@ -4,6 +4,7 @@ use crate::people::Seen;
 use crate::play::{Engine, colored, distance};
 use crate::state;
 use mod_api::*;
+use saga_protocol::locale::tr;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
@@ -57,7 +58,7 @@ impl Engine {
             true
         });
         if !ok {
-            let _ = player.action_bar(host, colored("Не хватает золота на ставку", "#d04040"));
+            let _ = player.action_bar(host, colored(tr("Не хватает золота на ставку", "Not enough gold to place that bet"), "#d04040"));
             return;
         }
         self.close(host, player);
@@ -84,9 +85,20 @@ impl Engine {
             },
         );
         self.set_foes(host, player.uuid(), vec![entity.id()]);
-        let name = lib.npcs.get(&id).map_or("Соперник", |n| n.name.as_str());
-        let _ = player.tell(host, colored(&format!("{name}: На кулаках, без железа! Ставка — {} з.", bet.round() as i64), "#edcb90"));
-        let _ = player.action_bar(host, colored("Кулачный спор — убери оружие!", "#e8c872"));
+        let name = lib.npcs.get(&id).map_or(tr("Соперник", "Opponent"), |n| n.name.as_str());
+        let _ = player.tell(
+            host,
+            colored(
+                &format!(
+                    "{name}: {} {} {}",
+                    tr("На кулаках, без железа! Ставка —", "Bare fists, no steel! We stake"),
+                    bet.round() as i64,
+                    tr("з.", "gold.")
+                ),
+                "#edcb90",
+            ),
+        );
+        let _ = player.action_bar(host, colored(tr("Кулачный спор — убери оружие!", "Fists only! Put your weapon away."), "#e8c872"));
     }
 
     /// Обрабатывает удар игрока по сопернику в кулачном споре. `true` — это дуэль, виру не начислять.
@@ -97,7 +109,12 @@ impl Engine {
         }
         // Железо в кулачном споре — фол и потеря ставки!
         if armed(&self.hand(host, player)) {
-            self.finish_duel(host, player, false, Some("Эй! Без железа договаривались! Спор окончен."));
+            self.finish_duel(
+                host,
+                player,
+                false,
+                Some(tr("Эй! Без железа договаривались! Спор окончен.", "Hey! We agreed on bare fists. Fight's over.")),
+            );
             return true;
         }
         if let Some(l) = host.living(duel.entity)
@@ -139,7 +156,7 @@ impl Engine {
         let now = self.now();
         let far = distance(at, here);
         if far > 18.0 || now > duel.started + 1800 {
-            self.finish_duel(host, player, false, Some("Сбежал со двора — значит, проиграл."));
+            self.finish_duel(host, player, false, Some(tr("Сбежал со двора — значит, проиграл.", "You ran out of the yard. You lose.")));
             return true;
         }
         if let Some(l) = host.living(e)
@@ -214,7 +231,7 @@ impl Engine {
         let Some(duel) = DUELS.lock().unwrap().remove(&player.uuid()) else { return };
         self.set_foes(host, player.uuid(), Vec::new());
         let lib = self.lib();
-        let name = lib.npcs.get(&duel.npc_id).map_or("Соперник", |n| n.name.as_str());
+        let name = lib.npcs.get(&duel.npc_id).map_or(tr("Соперник", "Opponent"), |n| n.name.as_str());
         if let Some(l) = host.living(duel.entity) {
             let max_hp = lib.npcs.get(&duel.npc_id).map_or(20.0, |n| n.health) as f32;
             l.set_health(host, max_hp);
@@ -236,9 +253,15 @@ impl Engine {
                 let ctx = self.story_ctx(host, player);
                 self.run(host, &ctx, &[crate::data::Step::Xp(35.0)]);
             }
-            let msg = custom.unwrap_or("Хорош удар! Сдаюсь, забирай монеты.");
+            let msg = custom.unwrap_or(tr("Хорош удар! Сдаюсь, забирай монеты.", "Good punch! I yield. Take the money."));
             let _ = player.tell(host, colored(&format!("{name}: {msg}"), "#a8d070"));
-            let _ = player.action_bar(host, colored(&format!("Победа! Выигрыш: {} з.", prize.round() as i64), "#e8c872"));
+            let _ = player.action_bar(
+                host,
+                colored(
+                    &format!("{}: {} {}", tr("Победа! Выигрыш", "Victory! Winnings"), prize.round() as i64, tr("з.", "gold")),
+                    "#e8c872",
+                ),
+            );
             player.play_sound(host, "minecraft:entity.player.levelup", SoundSource::Players, 0.45, 1.2);
         } else {
             if !duel.lose.is_empty() {
@@ -249,9 +272,9 @@ impl Engine {
             {
                 l.set_health(host, 6.0);
             }
-            let msg = custom.unwrap_or("Хватит с тебя, отдышись. Монеты мои.");
+            let msg = custom.unwrap_or(tr("Хватит с тебя, отдышись. Монеты мои.", "That's enough. Catch your breath. The money's mine."));
             let _ = player.tell(host, colored(&format!("{name}: {msg}"), "#e08048"));
-            let _ = player.action_bar(host, colored("Поражение в кулачном споре", "#e08048"));
+            let _ = player.action_bar(host, colored(tr("Поражение в кулачном споре", "You lost the fistfight"), "#e08048"));
         }
     }
 }

@@ -2,14 +2,25 @@
 use crate::look::*;
 use crate::screen::{CLICK, sound};
 use mod_api::{ClientHost, ClientOption, ClientOptionValue, SoundSource, TitleRequest};
+use saga_protocol::locale::{is_ru, tr};
 
 pub const SETTINGS_ID: &str = "saga_ui:settings";
 
 const LOGO_SRC: [f32; 2] = [384.0, 96.0];
 /// Первая кнопка ведёт к выбору сохранения: wasm-мод не может сам открыть мир
 /// (`request_world` есть только у нативных модов с `world_control`).
-const TITLE_LABELS: [&str; 5] = ["Продолжить", "Новая игра", "Настройки Долины", "Все настройки", "Выход"];
-const PAUSE_LABELS: [&str; 5] = ["Вернуться в игру", "Начать заново", "Настройки Долины", "Все настройки", "Выйти в меню"];
+fn title_labels() -> [&'static str; 5] {
+    if !is_ru() {
+        return ["Continue", "New Game", "Game Settings", "All Settings", "Quit"];
+    }
+    ["Продолжить", "Новая игра", "Настройки Долины", "Все настройки", "Выход"]
+}
+fn pause_labels() -> [&'static str; 5] {
+    if !is_ru() {
+        return ["Resume", "Start Over", "Game Settings", "All Settings", "Quit to Title"];
+    }
+    ["Вернуться в игру", "Начать заново", "Настройки Долины", "Все настройки", "Выйти в меню"]
+}
 
 struct Confirmation {
     action: MenuAction,
@@ -35,13 +46,13 @@ impl Confirmation {
         let y = ((h - height) / 2.).floor();
         let cx = x + width / 2.;
         p.frame("frame", [x, y, width, height]);
-        p.center("Новая игра", [cx, y + 12.], GOLD);
+        p.center(tr("Новая игра", "New Game"), [cx, y + 12.], GOLD);
         p.d.sprite("saga_ui:line", [0., 0., 120., 5.], [cx - 60., y + 24., 120., 5.], None);
-        p.center("Начать Долину с самого начала?", [cx, y + 37.], BRIGHT);
-        p.center("Текущий герой, вещи, золото", [cx, y + 53.], TEXT);
-        p.center("и дела будут сброшены.", [cx, y + 65.], TEXT);
+        p.center(tr("Начать Долину с самого начала?", "Start The Vale from the beginning?"), [cx, y + 37.], BRIGHT);
+        p.center(tr("Текущий герой, вещи, золото", "Your character, items, gold and"), [cx, y + 53.], TEXT);
+        p.center(tr("и дела будут сброшены.", "quest progress will be reset."), [cx, y + 65.], TEXT);
         let bw = (width - 36.) / 2.;
-        for (i, label) in ["Начать заново", "Отмена"].iter().enumerate() {
+        for (i, label) in [tr("Начать заново", "Start Over"), tr("Отмена", "Cancel")].iter().enumerate() {
             let bx = x + 14. + (bw + 8.) * i as f32;
             let by = y + height - 35.;
             let r = [bx, by, bw, 22.];
@@ -77,6 +88,7 @@ pub enum Redirect {
 #[derive(Clone, Debug, PartialEq)]
 pub enum MenuAction {
     Title(TitleRequest),
+    Language,
     WorldList {
         new_game: bool,
     },
@@ -172,17 +184,17 @@ enum SettingKind {
     Vsync,
 }
 
-const SETTINGS: [(SettingKind, &str); 10] = [
-    (SettingKind::MasterVolume, "Общая громкость"),
-    (SettingKind::Volume(Channel::Music), "Музыка"),
-    (SettingKind::Volume(Channel::Ambient), "Окружение"),
-    (SettingKind::Volume(Channel::Creatures), "Люди и звери"),
-    (SettingKind::Fov, "Поле зрения"),
-    (SettingKind::RenderDistance, "Дальность обзора"),
-    (SettingKind::Brightness, "Яркость"),
-    (SettingKind::Sensitivity, "Чувствительность мыши"),
-    (SettingKind::GuiScale, "Масштаб интерфейса"),
-    (SettingKind::Vsync, "Вертикальная синхронизация"),
+const SETTINGS: [(SettingKind, &str, &str); 10] = [
+    (SettingKind::MasterVolume, "Общая громкость", "Master volume"),
+    (SettingKind::Volume(Channel::Music), "Музыка", "Music"),
+    (SettingKind::Volume(Channel::Ambient), "Окружение", "Ambience"),
+    (SettingKind::Volume(Channel::Creatures), "Люди и звери", "People and wildlife"),
+    (SettingKind::Fov, "Поле зрения", "Field of view"),
+    (SettingKind::RenderDistance, "Дальность обзора", "Render distance"),
+    (SettingKind::Brightness, "Яркость", "Brightness"),
+    (SettingKind::Sensitivity, "Чувствительность мыши", "Mouse sensitivity"),
+    (SettingKind::GuiScale, "Масштаб интерфейса", "Interface scale"),
+    (SettingKind::Vsync, "Вертикальная синхронизация", "Vertical sync"),
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -314,26 +326,26 @@ impl Menu {
         let head_gap = if compact { 12.0 } else { 18.0 };
 
         let header_h = logo_h + 4.0 + 5.0 + 5.0 + 8.0;
-        let buttons_h = btn_h * TITLE_LABELS.len() as f32 + btn_gap * (TITLE_LABELS.len() - 1) as f32;
+        let buttons_h = btn_h * title_labels().len() as f32 + btn_gap * (title_labels().len() - 1) as f32;
         let total_h = header_h + head_gap + buttons_h;
         let top = ((h - total_h) * 0.46).max(8.0).floor();
 
         let logo_x = (cx - logo_w / 2.0).floor();
-        p.d.sprite("saga_ui:logo", [0.0, 0.0, LOGO_SRC[0], LOGO_SRC[1]], [logo_x, top, logo_w, logo_h], None);
+        p.d.sprite(tr("saga_ui:logo", "saga_ui:logo_en"), [0.0, 0.0, LOGO_SRC[0], LOGO_SRC[1]], [logo_x, top, logo_w, logo_h], None);
 
         let line_y = top + logo_h + 4.0;
         p.d.sprite("saga_ui:line", [0.0, 0.0, 120.0, 5.0], [(cx - line_w / 2.0).floor(), line_y, line_w, 5.0], None);
 
         let sub_y = line_y + 10.0;
         if self.missing_save {
-            p.center("Сохранение Долины не найдено", [cx, sub_y], GOLD);
+            p.center(tr("Сохранение Долины не найдено", "No saved game found"), [cx, sub_y], GOLD);
         } else {
-            p.center("Осенний край", [cx, sub_y], TEXT);
+            p.center(tr("Осенний край", "An Autumn Land"), [cx, sub_y], TEXT);
         }
 
         let mut y = top + header_h + head_gap;
         let bx = (cx - btn_w / 2.0).floor();
-        for (i, label) in TITLE_LABELS.iter().enumerate() {
+        for (i, label) in title_labels().iter().enumerate() {
             let r = [bx, y, btn_w, btn_h];
             let hover = inside(r, p.mouse);
             if hover {
@@ -349,6 +361,17 @@ impl Menu {
             self.title_hits.push((r, i));
             y += btn_h + btn_gap;
         }
+        // К языкам можно попасть до выбора мира, даже не читая остальные кнопки.
+        let lang = [w - 72., 8., 64., 18.];
+        let i = title_labels().len();
+        let over = inside(lang, p.mouse);
+        if over {
+            p.hand();
+        }
+        let active = over || self.title_sel == i;
+        p.frame(if active { "button_on" } else { "button" }, lang);
+        p.center(tr("Русский", "English"), [w - 40., 13.], if active { BRIGHT } else { TEXT });
+        self.title_hits.push((lang, i));
     }
 
     pub fn title_hover(&mut self, at: [f32; 2]) {
@@ -376,8 +399,16 @@ impl Menu {
             self.confirmation_key(host, key, repeat);
             return true;
         }
-        let n = TITLE_LABELS.len();
+        let n = title_labels().len();
         match key {
+            "tab" | "right" | "left" if !repeat => {
+                self.title_sel = if self.title_sel == n { 0 } else { n };
+                true
+            }
+            "up" | "down" | "w" | "s" if self.title_sel == n => {
+                self.title_sel = 0;
+                true
+            }
             "up" | "w" => {
                 self.title_sel = (self.title_sel + n - 1) % n;
                 true
@@ -406,6 +437,7 @@ impl Menu {
             2 => MenuAction::OpenSettings(ReturnTo::Title),
             3 => MenuAction::Title(TitleRequest::Options),
             4 => MenuAction::Title(TitleRequest::Quit),
+            5 => MenuAction::Language,
             _ => return,
         };
         self.pending.push(action);
@@ -426,19 +458,19 @@ impl Menu {
         let btn_w = (fw - 28.0).max(100.0);
         let btn_h = if compact { 20.0 } else { 22.0 };
         let btn_gap = if compact { 5.0 } else { 6.0 };
-        let buttons_h = btn_h * PAUSE_LABELS.len() as f32 + btn_gap * (PAUSE_LABELS.len() - 1) as f32;
+        let buttons_h = btn_h * pause_labels().len() as f32 + btn_gap * (pause_labels().len() - 1) as f32;
         let fh = (36.0 + buttons_h + 24.0).min(h - 12.0).floor();
         let (x, y) = (((w - fw) / 2.0).floor(), ((h - fh) / 2.0).floor());
         let cx = (x + fw / 2.0).floor();
 
         p.frame("frame", [x, y, fw, fh]);
-        p.center("Пауза", [cx, y + 10.0], GOLD);
+        p.center(tr("Пауза", "Paused"), [cx, y + 10.0], GOLD);
         let line_w = 120.0f32.min(fw - 24.0);
         p.d.sprite("saga_ui:line", [0.0, 0.0, 120.0, 5.0], [(cx - line_w / 2.0).floor(), y + 23.0, line_w, 5.0], None);
 
         let mut by = y + 34.0;
         let bx = (cx - btn_w / 2.0).floor();
-        for (i, label) in PAUSE_LABELS.iter().enumerate() {
+        for (i, label) in pause_labels().iter().enumerate() {
             let r = [bx, by, btn_w, btn_h];
             let hover = inside(r, p.mouse);
             if hover {
@@ -456,7 +488,7 @@ impl Menu {
         }
 
         if y + fh - 15.0 >= by + 2.0 {
-            let hint = p.fit("Esc — вернуться", fw - 20.0);
+            let hint = p.fit(tr("Esc — вернуться", "Esc to resume"), fw - 20.0);
             p.center(&hint, [cx, y + fh - 15.0], DIM);
         }
     }
@@ -486,7 +518,7 @@ impl Menu {
             self.confirmation_key(host, key, repeat);
             return true;
         }
-        let n = PAUSE_LABELS.len();
+        let n = pause_labels().len();
         match key {
             "up" | "w" => {
                 self.pause_sel = (self.pause_sel + n - 1) % n;
@@ -546,7 +578,7 @@ impl Menu {
         let cx = (x + fw / 2.0).floor();
 
         p.frame("frame", [x, y, fw, fh]);
-        let title = p.fit("Настройки Долины", inner_w - 22.0);
+        let title = p.fit(tr("Настройки Долины", "Game Settings"), inner_w - 22.0);
         p.center(&title, [cx, y + 7.0], GOLD);
 
         let close_r = [right - 10.0, y + 6.0, 10.0, 10.0];
@@ -566,7 +598,8 @@ impl Menu {
         let ctrl_h = (row_h - 3.0).max(12.0);
 
         let mut ry = y + header_h + 3.0;
-        for (i, &(kind, label)) in SETTINGS.iter().enumerate() {
+        for (i, &(kind, ru, en)) in SETTINGS.iter().enumerate() {
+            let label = tr(ru, en);
             let row_r = [left, ry, inner_w, row_h];
             let selected = self.settings_sel == i;
             if selected {
@@ -588,7 +621,7 @@ impl Menu {
                         p.hand();
                     }
                     p.frame(if over || selected { "button_on" } else { "button" }, tog_r);
-                    let val_label = if on { "Вкл" } else { "Выкл" };
+                    let val_label = if on { tr("Вкл", "On") } else { tr("Выкл", "Off") };
                     let col = if on { GOLD } else { DIM };
                     p.center(val_label, [ctrl_x + ctrl_w / 2.0, cy + ((ctrl_h - 8.0) / 2.0).ceil()], if over { BRIGHT } else { col });
                     self.settings_hits.push((tog_r, SettingsHit::Toggle(i)));
@@ -689,7 +722,9 @@ impl Menu {
 
         let bottom_focused = self.settings_sel == SETTINGS.len();
         for (idx, (r, label, hit)) in
-            [(cam_r, "Настройки камеры", SettingsHit::Camera), (back_r, "Назад", SettingsHit::Back)].into_iter().enumerate()
+            [(cam_r, tr("Настройки камеры", "Camera Settings"), SettingsHit::Camera), (back_r, tr("Назад", "Back"), SettingsHit::Back)]
+                .into_iter()
+                .enumerate()
         {
             let over = inside(r, p.mouse);
             if over {
@@ -864,7 +899,9 @@ fn format_numeric(kind: SettingKind, s: &Snapshot, mix: &Mix) -> (String, bool, 
             let deg = s.fov.round() as i32;
             (format!("{deg}°"), deg > 60, deg < 100)
         }
-        SettingKind::RenderDistance => (format!("{} чанк.", s.render_distance), s.render_distance > 6, s.render_distance < 24),
+        SettingKind::RenderDistance => {
+            (format!("{} {}", s.render_distance, tr("чанк.", "chunks")), s.render_distance > 6, s.render_distance < 24)
+        }
         SettingKind::Brightness => {
             let pct = (s.brightness * 100.0).round().clamp(0.0, 100.0) as i32;
             (format!("{pct}%"), pct > 0, pct < 100)
@@ -874,7 +911,7 @@ fn format_numeric(kind: SettingKind, s: &Snapshot, mix: &Mix) -> (String, bool, 
             (format!("{pct}%"), pct > 0, pct < 100)
         }
         SettingKind::GuiScale => {
-            let label = if s.gui_scale == 0 { "Авто".to_string() } else { s.gui_scale.to_string() };
+            let label = if s.gui_scale == 0 { tr("Авто", "Auto").to_string() } else { s.gui_scale.to_string() };
             (label, s.gui_scale > 0, s.gui_scale < 4)
         }
         SettingKind::Vsync => (String::new(), false, false),
@@ -929,7 +966,7 @@ pub fn draw_reload_overlay(p: &mut Pen, progress: f32) {
     p.d.fill([0.0, 0.0, w, h], 0xFF0D_0906);
     let cx = (w / 2.0).floor();
     let cy = (h / 2.0).floor();
-    p.center("Загрузка…", [cx, cy - 12.0], GOLD);
+    p.center(tr("Загрузка…", "Loading…"), [cx, cy - 12.0], GOLD);
 
     let bar_w = 180.0f32.min(w - 40.0).max(40.0).floor();
     let bar_h = 5.0;

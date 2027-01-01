@@ -66,6 +66,9 @@ impl DrawContext for Canvas {
         if t.is_empty() {
             return;
         }
+        if !saga_protocol::locale::is_ru() {
+            assert!(!t.chars().any(|c| matches!(c, '\u{0400}'..='\u{052f}')), "untranslated: {t}");
+        }
         let width = self.text_width(t) * scale;
         let height = 8. * scale;
         if shadow || self.clip.is_none() || self.map.is_none() {
@@ -148,7 +151,7 @@ fn windows_fit() {
                         g[field] = json!(12345)
                     }
                     for field in ["name", "school", "now", "goal", "text"] {
-                        g[field] = json!("Очень длинное название ".repeat(20))
+                        g[field] = json!(saga_protocol::locale::tr("Очень длинное название ", "An unusually long name ").repeat(20))
                     }
                     if k == "sell" || k == "buy" {
                         rows.resize(300, rows[1].clone());
@@ -1609,4 +1612,33 @@ fn spell_card_binds_and_frees_the_quick_key() {
 fn quick_cast_says_where_the_hero_moves() {
     assert_eq!(quick_cast(1, -1), json!({"do": "quick_cast", "fwd": 1, "strafe": -1}));
     assert_eq!(quick_cast(0, 0), json!({"do": "quick_cast", "fwd": 0, "strafe": 0}));
+}
+
+#[test]
+fn english_menus_and_windows_fit_without_russian_labels() {
+    saga_protocol::locale::set_russian(false);
+    windows_fit();
+    for size in sizes() {
+        let mut menu = menu::Menu::default();
+        let host = OptionsClient::default();
+        let mut canvas = Canvas { size, ..Default::default() };
+        menu.draw_title(&mut Pen::new(&mut canvas, [-1.; 2], &mut HashMap::new()));
+        for expected in ["Continue", "New Game", "Game Settings", "All Settings", "Quit", "English"] {
+            assert!(canvas.lines.iter().any(|(_, t)| t == expected), "{expected} at {size:?}");
+        }
+        assert!(menu.title_key(&host, "key.keyboard.tab", false));
+        assert!(menu.title_key(&host, "key.keyboard.enter", false));
+        assert_eq!(menu.pending.pop(), Some(menu::MenuAction::Language));
+        for page in 0..3 {
+            let mut c = Canvas { size, ..Default::default() };
+            let mut widths = HashMap::new();
+            let mut p = Pen::new(&mut c, [-1.; 2], &mut widths);
+            match page {
+                0 => menu.draw_pause(&mut p),
+                1 => menu.draw_settings(&mut p, &host),
+                _ => menu::draw_reload_overlay(&mut p, 0.36),
+            }
+        }
+    }
+    saga_protocol::locale::set_russian(true);
 }

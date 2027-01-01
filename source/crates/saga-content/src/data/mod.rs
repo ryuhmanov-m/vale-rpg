@@ -3,6 +3,7 @@
 
 mod fields;
 mod load;
+pub mod locale;
 mod npc;
 mod quest;
 mod spell;

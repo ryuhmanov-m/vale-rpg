@@ -2,6 +2,7 @@
 use super::*;
 use crate::data::{Gate, House};
 use crate::hero::hour;
+use saga_protocol::locale::tr;
 
 /// Кулдаун повтора `knock`-реплики от одного жителя одному игроку (5 секунд).
 const KNOCK_LINE_COOLDOWN: u64 = 100;
@@ -154,7 +155,10 @@ impl Engine {
                     true
                 });
                 if show {
-                    let _ = p.action_bar(host, colored("Дальше крутой склон — пути нет", "#edcb90"));
+                    let _ = p.action_bar(
+                        host,
+                        colored(tr("Дальше крутой склон — пути нет", "The slope ahead is too steep to cross"), "#edcb90"),
+                    );
                 }
                 return true;
             }
@@ -297,13 +301,19 @@ impl Engine {
                 }
             } else {
                 self.rattle(host, p, level, here, door);
-                let _ = p.action_bar(host, colored("Заперто", "#edcb90"));
+                let _ = p.action_bar(host, colored(tr("Заперто", "Locked"), "#edcb90"));
                 level.play_sound(host, "common:world.door_locked", door.map(|x| f64::from(x) + 0.5), SoundSource::Blocks, 0.85, 1.0);
                 if let Some(owner_id) = owner
                     && let Some(n) = lib.npcs.get(&owner_id)
                     && self.live(p.uuid(), |l| l.entry.allow_knock_line(&owner_id, now))
                 {
-                    self.say_line(host, p, n, "knock", "Кто там? Нечего ломиться в чужой дом!");
+                    self.say_line(
+                        host,
+                        p,
+                        n,
+                        "knock",
+                        tr("Кто там? Нечего ломиться в чужой дом!", "Who's there? Stop trying to break in!"),
+                    );
                 }
             }
             return true;
@@ -336,8 +346,14 @@ impl Engine {
             Some(elapsed)
         });
         match elapsed {
-            Some(0) => self.say_line(host, p, n, "inside", "Ты кто такой? Вон из дома, пока не позвал стражу!"),
-            Some(6) => self.say_line(host, p, n, "count", "Уходи, последний раз говорю!"),
+            Some(0) => self.say_line(
+                host,
+                p,
+                n,
+                "inside",
+                tr("Ты кто такой? Вон из дома, пока не позвал стражу!", "Who are you? Get out before I call the guards!"),
+            ),
+            Some(6) => self.say_line(host, p, n, "count", tr("Уходи, последний раз говорю!", "Get out! Last warning!")),
             Some(12) => self.offence(host, p, area, &id, Offence::Entry),
             _ => {}
         }
@@ -423,9 +439,9 @@ impl Engine {
                     host,
                     colored(
                         if warning == 1 {
-                            "Стой! Без дозволения не пущу."
+                            tr("Стой! Без дозволения не пущу.", "Halt! You need permission to pass.")
                         } else {
-                            "Назад! Ещё шаг — зову караул!"
+                            tr("Назад! Ещё шаг — зову караул!", "Back! One more step and I'll call the watch!")
                         },
                         "#edcb90",
                     ),
@@ -444,7 +460,7 @@ impl Engine {
             if again || along > len * 0.85 {
                 self.offence(host, p, area, &gate.guard, Offence::Entry);
             } else {
-                let _ = p.tell(host, Text::literal("Стой! Сперва назовись у ворот."));
+                let _ = p.tell(host, Text::literal(tr("Стой! Сперва назовись у ворот.", "Halt! Give your name at the gate first.")));
             }
             return;
         }
@@ -457,7 +473,13 @@ impl Engine {
         let Some((id, e, _)) = guard else { return };
         if armed(&self.hand(host, p)) {
             if self.live(p.uuid(), |l| l.entry.weapon <= now) {
-                self.say_line(host, p, &lib.npcs[&id], "armed", "Оружие убери. Потом поговорим.");
+                self.say_line(
+                    host,
+                    p,
+                    &lib.npcs[&id],
+                    "armed",
+                    tr("Оружие убери. Потом поговорим.", "Put that weapon away. Then we'll talk."),
+                );
                 self.live(p.uuid(), |l| l.entry.weapon = now + 100);
             }
             return;

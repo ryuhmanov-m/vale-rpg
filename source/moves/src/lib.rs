@@ -667,6 +667,17 @@ impl Hooks for Mod {
 }
 
 #[test]
+fn every_combat_attribute_has_a_localized_tooltip() {
+    for language in [include_str!("../assets/saga_moves/lang/en_us.json"), include_str!("../assets/saga_moves/lang/ru_ru.json")] {
+        let names: Value = serde_json::from_str(language).unwrap();
+        for skill in fight::skills() {
+            let key = format!("attribute.name.saga_moves.{skill}");
+            assert!(names[&key].as_str().is_some_and(|name| !name.trim().is_empty()), "{key}");
+        }
+    }
+}
+
+#[test]
 fn the_engine_decides_about_windup_before_defence() {
     let listener = Mod.listeners().iter().find(|l| matches!(l.hook, Some(HookId::LivingIncomingDamage))).unwrap();
     assert_eq!(listener.priority, -10);

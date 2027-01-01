@@ -1,4 +1,6 @@
 {
   "key.category.saga_moves": "Combat",
-  "key.saga_moves.guard": "Guard (hold)"
+  "key.saga_moves.guard": "Guard (hold)",
+  "attribute.name.saga_moves.blade": "Blade mastery",
+  "attribute.name.saga_moves.staff": "Staff mastery"
 }

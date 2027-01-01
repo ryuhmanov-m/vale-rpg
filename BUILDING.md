@@ -1,14 +1,16 @@
-# The Vale · v0.2.0-beta · Build 1e02fa-9c1bcbb2
+# The Vale · 0.3.0 beta · Build 0ce9cf-e4876dee
 
 **EN** · [RU](BUILDING.ru.md)
 
-To play, [download the game](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) and follow the [installation guide](README.md#first-launch). The rest of this page is for building a local copy or replacing the Horizon mod API.
+To play, choose one of the two [player downloads](README.md#first-launch). This guide explains how to check the release files, build a copy or replace the Horizon mod API.
+
+[English download](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/vale.mrpack) · [Game source](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/vale-source.zip) · [Library source](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/api-source.tar.xz) · [Checksums](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.3.0-beta/SHA256SUMS.txt)
 
 ## Release contents
 
-- The [player archive](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) contains the starting world, settings, shaders and nine modules. Save it as `vale.mrpack` next to `rebuild.py`.
-- The [source at the release tag](https://github.com/ryuhmanov-m/vale-rpg/archive/refs/tags/v0.2.0-beta.zip) includes the six executable modules and four shared crates. When using Git, select `v0.2.0-beta`.
-- The [Horizon API source](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/api-source.tar.xz) is the matching [upstream archive](https://github.com/horizon-rust/horizon/releases/download/sdk-a397caeaceaf33013856fcc42e439022effa5edb/api-source.tar.xz). It includes the generated code.
+- Each player archive contains the starting world, settings, shaders and nine modules. Choose `vale.mrpack` to start in English or `vale-ru.mrpack` to start in Russian. Place it next to `rebuild.py`.
+- The application source in `vale-source.zip` includes six executable modules and four shared crates. The English build uses the installation labels and artwork in [localized/en_us](localized/en_us). Both versions contain the same game rules and both languages.
+- The matching [Horizon API source](https://github.com/horizon-rust/horizon/releases/download/sdk-a397caeaceaf33013856fcc42e439022effa5edb/api-source.tar.xz) comes in `api-source.tar.xz`.
 
 | Directory | Contents |
 |---|---|
@@ -20,11 +22,11 @@ To play, [download the game](https://github.com/ryuhmanov-m/vale-rpg/releases/do
 | [mood/loader](source/mood/loader) | Resource packs and shaders |
 | [crates](source/crates) | Shared data and game rules |
 
-The pack is a ZIP file. The story module is in `overrides/horizon-mods/vale.hmod`, another ZIP. Dialogue in `data/vale/saga/scene` contains spoilers.
+The pack is a ZIP file. The story module is in `overrides/horizon-mods/vale.hmod`, another ZIP. Dialogue in `data/vale/saga/scene` and its translations in `data/vale/saga/i18n/en_us` contain spoilers.
 
 ## Check the release
 
-Run this from the extracted source directory with Python 3.11 or newer. On Windows you can use `py -3` instead of `python3`.
+If you chose the Russian download, substitute `vale-ru.mrpack` for `vale.mrpack` throughout. Run this from the extracted source directory with Python 3.11 or newer. On Windows you can use `py -3` instead of `python3`.
 
 ```sh
 python3 rebuild.py vale.mrpack --check
@@ -48,7 +50,7 @@ The builder works in a temporary directory. It may need network access for SDK m
 
 The API and its use are covered by the [GNU LGPL v3 or later](LICENSES/LGPL-3.0.txt). You can modify the library, relink the game and run the resulting work.
 
-Download `api-source.tar.xz` from this release and check its hash below. Extract it into `local-api`, which should then contain `Cargo.toml`, `Cargo.lock` and `crates`. Edit the library before the last command.
+Take `api-source.tar.xz` from this release and check its hash below. Extract it into `local-api`, which should then contain `Cargo.toml`, `Cargo.lock` and `crates`. Edit the library before the last command.
 
 ```sh
 mkdir local-api
@@ -65,5 +67,6 @@ A fresh build can differ byte-for-byte from the published binaries. For the offi
 
 | File | SHA-256 |
 |---|---|
-| `vale.mrpack` | `ce66826856515ff8b4289d29b64198b01b112ebfeb501255ffba950fda5708d1` |
+| `vale.mrpack` | `092f6476e934e07f06f169b5851ad8c9e9711cff7cf9bbf77a5e574834c4cd3e` |
+| `vale-ru.mrpack` | `3a777d2eb80db651000dcca534e66bd820105f57a1a0af21c75a671c355bf917` |
 | `api-source.tar.xz` | `66d2429e1c0f868313935ea331c8106044316211a614193b220df1c4171b2832` |

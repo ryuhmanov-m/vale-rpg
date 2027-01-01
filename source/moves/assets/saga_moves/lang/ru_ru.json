@@ -1,4 +1,6 @@
 {
   "key.category.saga_moves": "Бой",
-  "key.saga_moves.guard": "Защита (держать)"
+  "key.saga_moves.guard": "Защита (держать)",
+  "attribute.name.saga_moves.blade": "Владение клинком",
+  "attribute.name.saga_moves.staff": "Владение посохом"
 }

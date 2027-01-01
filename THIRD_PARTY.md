@@ -9,13 +9,16 @@ Horizon is a separate project by Ludovic Marie and the Horizon contributors.
 The author's [licence](LICENSE) applies to the original work in The Vale.
 It does not replace the licences of third-party components.
 
-## Source and relinking for v0.2.0-beta
+## Source and relinking for v0.3.0-beta
 
-- [Player archive, source and instructions](https://github.com/ryuhmanov-m/vale-rpg/releases/tag/v0.2.0-beta)
-- [Application code, manifests, lockfiles and build tools](https://github.com/ryuhmanov-m/vale-rpg/archive/refs/tags/v0.2.0-beta.zip)
-- [Instructions for rebuilding with a modified API](https://github.com/ryuhmanov-m/vale-rpg/blob/v0.2.0-beta/BUILDING.md)
-- [Horizon API source with generated files](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/api-source.tar.xz) and [the same archive from Horizon](https://github.com/horizon-rust/horizon/releases/download/sdk-a397caeaceaf33013856fcc42e439022effa5edb/api-source.tar.xz)
-- API archive SHA-256 `66d2429e1c0f868313935ea331c8106044316211a614193b220df1c4171b2832`
+The distribution includes both player archives, the application source
+(`vale-source.zip`), build instructions in English and Russian and the
+matching library source (`api-source.tar.xz`). Keep the original player
+archive as a data input to the build. See BUILDING.md or BUILDING.ru.md
+in the source archive.
+
+[Horizon API source archive](https://github.com/horizon-rust/horizon/releases/download/sdk-a397caeaceaf33013856fcc42e439022effa5edb/api-source.tar.xz)
+SHA-256 `66d2429e1c0f868313935ea331c8106044316211a614193b220df1c4171b2832`
 
 The six WebAssembly modules use the unmodified library sources from
 [Horizon a397cae](https://github.com/horizon-rust/horizon/tree/a397caeaceaf33013856fcc42e439022effa5edb).
@@ -39,7 +42,7 @@ A [Rust MIT notice](LICENSES/Rust-MIT.txt) is included.
 
 ## Minecraft
 
-Players need their own copy of Minecraft Java Edition and a compatible
+Players need their own copy of Minecraft: Java Edition and a compatible
 Horizon installation. Neither is bundled. Minecraft is a trademark of
 Mojang Synergies AB. The Vale is an independent creation by ryuhmanov-m.
 

@@ -1,6 +1,8 @@
 //! Типизированные идентификаторы и базовые Value Objects вселенной Saga.
 //! Не зависит от Horizon SDK и сериализуется прозрачно в прежний JSON-формат.
 
+pub mod locale;
+
 use serde::{Deserialize, Serialize};
 use std::borrow::Borrow;
 use std::cmp::Ordering;

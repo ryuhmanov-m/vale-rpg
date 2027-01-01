@@ -8,6 +8,7 @@ use crate::state::{self, State};
 use crate::windows::Window;
 use mod_api::serde_json::json;
 use mod_api::*;
+use saga_protocol::locale::{is_ru, tr};
 
 pub const STOLEN: &str = "saga_stolen";
 const DATA: &str = "minecraft:custom_data";
@@ -123,7 +124,13 @@ pub fn spot_reach(s: &State, front: bool, sneak: bool, night: bool, asleep: bool
 }
 
 /// Короткие естественные реплики настороженного жителя при скрытности в зоне `alert == 2`.
-pub const STEALTH_ALERT_LINES: &[&str] = &["Кто там?", "Показалось…", "Шорох какой-то.", "Хм… кто-то прошёл?"];
+pub fn stealth_alert_lines() -> &'static [&'static str] {
+    if is_ru() {
+        &["Кто там?", "Показалось…", "Шорох какой-то.", "Хм… кто-то прошёл?"]
+    } else {
+        &["Who's there?", "Must've imagined it…", "Something's rustling.", "Hm… did someone just go by?"]
+    }
+}
 
 /// Кулдаун настороженной реплики одного жителя (16–20 секунд в тиках).
 pub const STEALTH_REMARK_MIN_COOLDOWN: u64 = 320;
@@ -235,12 +242,12 @@ pub fn break_chance(level: u8, sleight: f64, agility: f64) -> f64 {
 
 pub fn lock_title(level: u8, door: bool) -> &'static str {
     match (level, door) {
-        (1, true) => "Простой замок",
-        (2, true) => "Хитрый замок",
-        (_, true) => "Крепкий замок",
-        (1, false) => "Простой запор",
-        (2, false) => "Хитрый запор",
-        (_, false) => "Крепкий запор",
+        (1, true) => tr("Простой замок", "Simple lock"),
+        (2, true) => tr("Хитрый замок", "Tricky lock"),
+        (_, true) => tr("Крепкий замок", "Sturdy lock"),
+        (1, false) => tr("Простой запор", "Simple latch"),
+        (2, false) => tr("Хитрый запор", "Tricky latch"),
+        (_, false) => tr("Крепкий запор", "Sturdy latch"),
     }
 }
 
@@ -292,13 +299,13 @@ pub fn effective_pocket_chance(
 /// Словесная оценка риска без процентов.
 pub fn chance_label(chance: f64) -> (&'static str, &'static str) {
     if chance >= 0.80 {
-        ("Легко", "good")
+        (tr("Легко", "Easy"), "good")
     } else if chance >= 0.55 {
-        ("Можно рискнуть", "warn")
+        (tr("Можно рискнуть", "Worth a try"), "warn")
     } else if chance >= 0.30 {
-        ("Опасно", "risk")
+        (tr("Опасно", "Risky"), "risk")
     } else {
-        ("Почти наверняка заметит", "bad")
+        (tr("Почти наверняка заметит", "Almost certain to be caught"), "bad")
     }
 }
 
@@ -440,12 +447,13 @@ impl Engine {
         let Some(mut pack) = self.pack(host, player) else { return };
         let count = pack.cleanse_all_stolen(clock, hot_ticks);
         if count == 0 {
-            let _ = player.action_bar(host, colored("В сумке нет ничего с чужим клеймом", "#b0a695"));
+            let _ = player
+                .action_bar(host, colored(tr("В сумке нет ничего с чужим клеймом", "Nothing in your bag bears a stolen mark"), "#b0a695"));
             return;
         }
         let Some(mut s) = state::restore(host, player) else { return };
         if s.gold < fee {
-            let _ = player.action_bar(host, colored("Не хватает золота", "#d04040"));
+            let _ = player.action_bar(host, colored(tr("Не хватает золота", "Not enough gold"), "#d04040"));
             return;
         }
         s.gold -= fee;
@@ -460,7 +468,10 @@ impl Engine {
         }
         self.tidy(host, player);
         player.play_sound(host, "minecraft:block.grindstone.use", SoundSource::Players, 0.6, 0.85);
-        let _ = player.action_bar(host, colored(&format!("Клеймо сошло (вещей: {count})"), "#e8c872"));
+        let _ = player.action_bar(
+            host,
+            colored(&if is_ru() { format!("Клеймо сошло (вещей: {count})") } else { format!("Stolen marks removed: {count}") }, "#e8c872"),
+        );
     }
 
     /// Бросок комка земли (`common:mud_clod`) вперёд: отвлекает ближайших людей в точку удара.
@@ -484,7 +495,7 @@ impl Engine {
         }
         if turned > 0 {
             self.practice(host, player, "stealth", 0.30);
-            let _ = player.action_bar(host, colored("Кто-то обернулся на звук", "#c8b890"));
+            let _ = player.action_bar(host, colored(tr("Кто-то обернулся на звук", "Someone turned at the sound"), "#c8b890"));
         }
         true
     }
@@ -527,9 +538,15 @@ impl Engine {
                     s.flags.insert("~lute_tip".into(), clock);
                     s.gold += tip;
                 });
-                let who = self.lib().npcs.get(&listeners[0].0).map_or("Слушатель", |n| n.name.as_str()).to_string();
-                let _ = player.tell(host, colored(&format!("{who}: Славно наиграл! Держи на кружку."), "#edcb90"));
-                let _ = player.action_bar(host, colored(&format!("За игру на лютне: +{} з.", tip as i64), "#e8c872"));
+                let who = self.lib().npcs.get(&listeners[0].0).map_or(tr("Слушатель", "Listener"), |n| n.name.as_str()).to_string();
+                let _ = player.tell(
+                    host,
+                    colored(&format!("{who}: {}", tr("Славно наиграл! Держи на кружку.", "Fine playing! Have a drink on me.")), "#edcb90"),
+                );
+                let _ = player.action_bar(
+                    host,
+                    colored(&format!("{}: +{} {}", tr("За игру на лютне", "Lute tips"), tip as i64, tr("з.", "gold")), "#e8c872"),
+                );
             }
         }
         true
@@ -573,7 +590,7 @@ impl Engine {
             if let Some(lvl) = p.level(host) {
                 lvl.play_sound(host, "minecraft:block.iron_door.open", door.map(|x| f64::from(x) + 0.5), SoundSource::Blocks, 0.8, 1.1);
             }
-            let _ = p.action_bar(host, colored("Открыто ключом", "#e8c872"));
+            let _ = p.action_bar(host, colored(tr("Открыто ключом", "Unlocked with a key"), "#e8c872"));
             return Some(false);
         }
         if level == 0 {
@@ -612,7 +629,7 @@ impl Engine {
             if let Some(lvl) = p.level(host) {
                 lvl.play_sound(host, "minecraft:block.iron_door.open", pos.map(|x| f64::from(x) + 0.5), SoundSource::Blocks, 0.8, 1.15);
             }
-            let _ = p.action_bar(host, colored("Открыто ключом", "#e8c872"));
+            let _ = p.action_bar(host, colored(tr("Открыто ключом", "Unlocked with a key"), "#e8c872"));
             return false;
         }
         let pick_item = self.lib().rules.lockpick_item.clone();
@@ -623,7 +640,7 @@ impl Engine {
         if let Some(lvl) = p.level(host) {
             lvl.play_sound(host, "minecraft:block.chain.hit", pos.map(|x| f64::from(x) + 0.5), SoundSource::Blocks, 0.75, 0.72);
         }
-        let _ = p.action_bar(host, colored("Заперто — нужен ключ или отмычка", "#edcb90"));
+        let _ = p.action_bar(host, colored(tr("Заперто — нужен ключ или отмычка", "Locked. Requires a key or a lockpick."), "#edcb90"));
         true
     }
 
@@ -681,7 +698,7 @@ impl Engine {
         }
         let pick_item = self.lib().rules.lockpick_item.clone();
         if pick_item.is_empty() || self.count_item(host, p, &pick_item) == 0 {
-            let _ = p.action_bar(host, colored("Отмычки кончились", "#e08048"));
+            let _ = p.action_bar(host, colored(tr("Отмычки кончились", "Out of lockpicks"), "#e08048"));
             return self.close(host, p);
         }
         // Поймали прямо за взломом.
@@ -737,7 +754,7 @@ impl Engine {
                     }
                 }
                 self.close(host, p);
-                let _ = p.action_bar(host, colored("Замок подался", "#e8c872"));
+                let _ = p.action_bar(host, colored(tr("Замок подался", "The lock gives way"), "#e8c872"));
                 return;
             }
             self.open_lockpick(host, p, area, pos, level, door, next, "click");
@@ -771,7 +788,7 @@ impl Engine {
             }
             if self.count_item(host, p, &pick_item) == 0 {
                 self.close(host, p);
-                let _ = p.action_bar(host, colored("Отмычка сломалась", "#e08048"));
+                let _ = p.action_bar(host, colored(tr("Отмычка сломалась", "Your lockpick broke"), "#e08048"));
                 return;
             }
             self.open_lockpick(host, p, area, pos, level, door, 0, "snap");
@@ -808,7 +825,7 @@ impl Engine {
         let clock = self.clock(host, player);
         let any = npc.pockets.iter().enumerate().any(|(i, pk)| pocket_available(&s, id, i, pk, clock));
         if !any {
-            let _ = player.action_bar(host, colored("В карманах пусто", "#b0a695"));
+            let _ = player.action_bar(host, colored(tr("В карманах пусто", "Empty pockets"), "#b0a695"));
             return true;
         }
         self.show_pockets(host, player, id, entity, npc, "");
@@ -820,11 +837,9 @@ impl Engine {
             return pk.name.clone();
         }
         if pk.item.is_empty() {
-            return format!("Кошель ({} з.)", pk.gold.round() as i64);
+            return format!("{} ({} {})", tr("Кошель", "Purse"), pk.gold.round() as i64, tr("з.", "gold"));
         }
-        let (space, path) = pk.item.split_once(':').unwrap_or(("minecraft", &pk.item));
-        let base =
-            ["item", "block"].iter().find_map(|kind| host.translate(&format!("{kind}.{space}.{path}"))).unwrap_or_else(|| pk.item.clone());
+        let base = self.translate_item(host, &pk.item);
         if pk.count > 1 { format!("{base} ×{}", pk.count) } else { base }
     }
 
@@ -851,7 +866,7 @@ impl Engine {
             }
             let can = can_attempt_pocket(pk.diff, sleight, agility);
             let chance = effective_pocket_chance(&lib, &s, pk.diff, sleight, agility, distracted, watched);
-            let (risk, tone) = if can { chance_label(chance) } else { ("Нужен навык", "lock") };
+            let (risk, tone) = if can { chance_label(chance) } else { (tr("Нужен навык", "Skill required"), "lock") };
             let mut label = self.pocket_row_name(host, pk);
             let mut est_val: Option<i64> = None;
             if appraise {
@@ -873,7 +888,7 @@ impl Engine {
                 if v > 0 {
                     est_val = Some(v);
                     if !pk.item.is_empty() {
-                        label = format!("{label} (~{v} з.)");
+                        label = format!("{label} (~{v} {})", tr("з.", "gold"));
                     }
                 }
             }
@@ -901,7 +916,7 @@ impl Engine {
             json!({
                 "id": token,
                 "kind": "pickpocket",
-                "title": format!("Карман · {}", npc.name),
+                "title": format!("{} · {}", tr("Карман", "Pockets"), npc.name),
                 "watched": watched,
                 "note": note_msg,
                 "rows": rows,
@@ -951,7 +966,7 @@ impl Engine {
             let coin_mult = if crate::mastery::has_milestone(&s, "pickpocket", 50) { 1.20 } else { 1.0 };
             let gained_gold = if pk.gold > 0.0 { (pk.gold * coin_mult).round().max(1.0) } else { 0.0 };
             if !self.commit_pocket_loot(host, player, pk, &flag, value, gained_gold, &area, &area_name, clock, || Ok(())) {
-                self.show_pockets(host, player, npc_id, entity, npc, "Не удалось забрать вещь");
+                self.show_pockets(host, player, npc_id, entity, npc, tr("Не удалось забрать вещь", "Couldn't take the item"));
                 return;
             }
             self.practice(host, player, "pickpocket", 0.65);
@@ -968,7 +983,7 @@ impl Engine {
                 self.run(host, &ctx, &[crate::data::Step::Xp(lock_xp(pk.diff))]);
             }
             player.play_sound(host, "minecraft:item.armor.equip_leather", SoundSource::Players, 0.5, 1.25);
-            self.show_pockets(host, player, npc_id, entity, npc, &format!("Вытянул: {got}"));
+            self.show_pockets(host, player, npc_id, entity, npc, &format!("{}: {got}", tr("Вытянул", "Stole")));
         } else {
             // Провал: цель замечает и зовёт стражу!
             let yaw = (-(b[0] - a[0])).atan2(b[2] - a[2]).to_degrees() as f32;
@@ -982,7 +997,7 @@ impl Engine {
             if !area.is_empty() && !slipped_suspicion {
                 self.offence(host, player, &area, npc_id, Offence::Theft);
             } else {
-                self.say_line(host, player, npc, "warn", "Руки прочь от моих карманов!");
+                self.say_line(host, player, npc, "warn", tr("Руки прочь от моих карманов!", "Keep your hands out of my pockets!"));
             }
         }
     }
@@ -1060,6 +1075,19 @@ impl Engine {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn language_changes_only_display_labels() {
+        use saga_protocol::locale::set_russian;
+        set_russian(false);
+        assert_eq!(super::lock_title(1, true), "Simple lock");
+        assert_eq!(super::chance_label(0.6), ("Worth a try", "warn"));
+        assert_eq!(super::stealth_alert_lines()[0], "Who's there?");
+        set_russian(true);
+        assert_eq!(super::lock_title(1, true), "Простой замок");
+        assert_eq!(super::chance_label(0.6), ("Можно рискнуть", "warn"));
+        assert_eq!(super::stealth_alert_lines()[0], "Кто там?");
+    }
+
     use super::*;
 
     #[test]

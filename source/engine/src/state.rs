@@ -2,6 +2,7 @@
 use mod_api::serde_json::{self, Value, json};
 use mod_api::{AttachmentCodec, AttachmentError, AttachmentStore, AttachmentType, Compound, OwnerAttachmentType, ServerHost, Tag};
 use saga_protocol::attachments as att;
+use saga_protocol::locale::tr;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -631,7 +632,10 @@ pub fn restore(host: &mut dyn ServerHost, player: mod_api::PlayerRef) -> Option<
             crate::play::note(host, &format!("запись героя {me} не прочитана: {e:?}, копия saga:state_backup: {copied}"));
             let _ = player.tell(
                 host,
-                mod_api::Text::literal("Не удалось прочитать запись героя. История остановлена, запись оставлена без изменений."),
+                mod_api::Text::literal(tr(
+                    "Не удалось прочитать запись героя. История остановлена, запись оставлена без изменений.",
+                    "Could not read your character data. The story has stopped. Your save is unchanged.",
+                )),
             );
             None
         }

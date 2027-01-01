@@ -5,6 +5,7 @@ use crate::play::{Engine, colored, distance};
 use crate::state;
 use mod_api::*;
 use saga_domain::character as dom;
+use saga_protocol::locale::tr;
 
 pub use saga_domain::character::{
     ActiveOil, Oil, Temper, bow_draw_mult, bow_speed_mult, consume_fire_blade_charge, consume_oil_hit, from_behind, is_alchemy_drink,
@@ -167,12 +168,18 @@ impl Engine {
     pub fn temper_weapon(&self, host: &mut dyn ServerHost, player: PlayerRef, kind: &str, fee: f64) -> bool {
         let Some(slot) = player.selected_slot(host) else { return false };
         let Some(stack) = self.slot(host, player, slot as u32) else {
-            let _ = player.action_bar(host, colored("Возьми оружие в правую руку", "#ed8140"));
+            let _ = player.action_bar(host, colored(tr("Возьми оружие в правую руку", "Hold a weapon in your main hand"), "#ed8140"));
             return false;
         };
         let id = stack.item().id(host);
         if !armed(&id) || id.contains("bow") || id.contains("staff") {
-            let _ = player.action_bar(host, colored("Мастер работает только с клинком, топором или булавой", "#ed8140"));
+            let _ = player.action_bar(
+                host,
+                colored(
+                    tr("Мастер работает только с клинком, топором или булавой", "The smith only works on blades, axes and maces"),
+                    "#ed8140",
+                ),
+            );
             return false;
         }
         let cur = temper_info(host, &stack);
@@ -182,7 +189,10 @@ impl Engine {
             _ => false,
         };
         if already {
-            let _ = player.action_bar(host, colored("Эта подгонка уже сделана на оружии", "#edcb90"));
+            let _ = player.action_bar(
+                host,
+                colored(tr("Эта подгонка уже сделана на оружии", "This weapon already has that modification"), "#edcb90"),
+            );
             return false;
         }
         let paid = state::change(host, player.uuid(), |s| {
@@ -193,7 +203,7 @@ impl Engine {
             true
         });
         if !paid {
-            let _ = player.action_bar(host, colored("Не хватает золота на ковку", "#d04040"));
+            let _ = player.action_bar(host, colored(tr("Не хватает золота на ковку", "Not enough gold for the smith"), "#d04040"));
             return false;
         }
         let Some(updated) = set_temper(host, &stack, kind) else {
@@ -208,7 +218,7 @@ impl Engine {
         self.temper(host, player);
         let sound = if kind == "silver" { "minecraft:block.grindstone.use" } else { "minecraft:block.anvil.use" };
         player.play_sound(host, sound, SoundSource::Blocks, 0.75, 1.05);
-        let _ = player.action_bar(host, colored(&format!("Подгонка готова: {label}"), "#e8c872"));
+        let _ = player.action_bar(host, colored(&format!("{}: {label}", tr("Подгонка готова", "Modification complete")), "#e8c872"));
         true
     }
 
@@ -217,7 +227,10 @@ impl Engine {
         let Some(oil) = Oil::from_item(item_id) else { return false };
         let has_weapon = (0..9).any(|s| self.slot(host, player, s).is_some_and(|st| armed(&st.item().id(host))));
         if !has_weapon {
-            let _ = player.action_bar(host, colored("Возьми оружие или лук на панель, чтобы смазать", "#ed8140"));
+            let _ = player.action_bar(
+                host,
+                colored(tr("Возьми оружие или лук на панель, чтобы смазать", "Put a weapon or bow on your hotbar to apply oil"), "#ed8140"),
+            );
             return true;
         }
         if player.is_creative(host) != Some(true) {
@@ -249,9 +262,9 @@ impl Engine {
         player.play_sound(host, "minecraft:block.honey_block.slide", SoundSource::Players, 0.75, 1.15);
         let main_hand = self.hand(host, player);
         let text = if main_hand.contains("bow") {
-            format!("Стрелы смазаны: {} ({hits} выстрелов)", oil.label())
+            format!("{}: {} ({hits} {})", tr("Стрелы смазаны", "Arrows coated"), oil.label(), tr("выстрелов", "shots"))
         } else {
-            format!("Клинок смазан: {} ({hits} ударов)", oil.label())
+            format!("{}: {} ({hits} {})", tr("Клинок смазан", "Blade coated"), oil.label(), tr("ударов", "hits"))
         };
         let _ = player.action_bar(host, colored(&text, "#e8c872"));
         true
@@ -285,7 +298,7 @@ impl Engine {
         match oil {
             Oil::Swamp if !undead_mire => {
                 give_effect(host, target, "minecraft:poison", 4, 1);
-                note.get_or_insert("Яд пошёл в кровь");
+                note.get_or_insert(tr("Яд пошёл в кровь", "Poison takes hold"));
                 player.play_sound(host, "minecraft:block.brewing_stand.brew", SoundSource::Players, 0.45, 1.25);
                 burst(host, "minecraft:item_slime", 6);
             }
@@ -295,14 +308,14 @@ impl Engine {
                 burst(host, "minecraft:flame", 7);
                 if kind == "common:swamp_troll" {
                     target.run_command_silent(host, "effect clear @s minecraft:regeneration", PermissionLevel::Gamemasters);
-                    *note = Some("Огонь сбил регенерацию тролля!");
+                    *note = Some(tr("Огонь сбил регенерацию тролля!", "Fire stopped the troll from healing!"));
                 } else {
-                    note.get_or_insert("Смола вспыхнула!");
+                    note.get_or_insert(tr("Смола вспыхнула!", "The pitch caught fire!"));
                 }
             }
             Oil::Silver if undead_mire => {
                 *extra += 3.0;
-                note.get_or_insert("Серебряная мазь жжёт!");
+                note.get_or_insert(tr("Серебряная мазь жжёт!", "The silver salve burns!"));
                 player.play_sound(host, "minecraft:block.fire.extinguish", SoundSource::Players, 0.5, 1.45);
                 burst(host, "minecraft:soul_fire_flame", 7);
             }
@@ -397,7 +410,7 @@ impl Engine {
                 ));
             }
             player.play_sound(host, "common:spell.air.hit", SoundSource::Players, 0.55, 1.15);
-            note = Some("Ветреная тетива!");
+            note = Some(tr("Ветреная тетива!", "Windstring!"));
         } else if self.live(player.uuid(), |l| l.wind_edge_until > now)
             && let Some(vp) = target.position(host)
         {
@@ -510,7 +523,7 @@ impl Engine {
         });
         if light_bless {
             extra += (base_dmg * 0.15) as f32;
-            note.get_or_insert("Благословение света!");
+            note.get_or_insert(tr("Благословение света!", "Blessing of Light!"));
             burst(host, "minecraft:end_rod", 6);
         }
 
@@ -538,13 +551,13 @@ impl Engine {
             "onehand" => {
                 if crate::mastery::has_milestone(&st_now, "onehand", 50) && self.roll() < 0.15 {
                     extra += (base_dmg * 0.35) as f32;
-                    note = Some("Критический удар!");
+                    note = Some(tr("Критический удар!", "Critical hit!"));
                     player.play_sound(host, "minecraft:entity.player.attack.crit", SoundSource::Players, 0.85, 1.3);
                     burst(host, "minecraft:crit", 10);
                 }
                 if crate::mastery::has_milestone(&st_now, "onehand", 75) && is_armored_foe(&kind) {
                     extra += (base_dmg * 0.25) as f32;
-                    note.get_or_insert("Пробитие брони!");
+                    note.get_or_insert(tr("Пробитие брони!", "Armour pierced!"));
                 }
             }
             "twohand" => {
@@ -558,7 +571,7 @@ impl Engine {
                     && (is_armored_foe(&kind) || !crate::people::is_person(host, &kind))
                 {
                     extra += (base_dmg * 0.20) as f32;
-                    note.get_or_insert("Мощный удар!");
+                    note.get_or_insert(tr("Мощный удар!", "Powerful blow!"));
                 }
             }
             "dual" => {
@@ -572,7 +585,7 @@ impl Engine {
                 if third {
                     if crate::mastery::has_milestone(&st_now, "dual", 50) {
                         self.add_bleed(target, player, 60, 1.5);
-                        note.get_or_insert("Кровотечение!");
+                        note.get_or_insert(tr("Кровотечение!", "Bleeding!"));
                         burst(host, "minecraft:damage_indicator", 6);
                     }
                     if crate::mastery::has_milestone(&st_now, "dual", 75) {
@@ -589,21 +602,21 @@ impl Engine {
                         || target.velocity(host).is_some_and(|v| v[0].hypot(v[2]) > 0.08);
                     if advancing {
                         extra += (base_dmg * 0.15) as f32;
-                        note.get_or_insert("Навстречу копью!");
+                        note.get_or_insert(tr("Навстречу копью!", "Impaled!"));
                     }
                 }
                 if crate::mastery::has_milestone(&st_now, "polearm", 75) {
                     let had = self.cancel_windup(victim);
                     if had {
                         stun = true;
-                        note = Some("Замах сбит!");
+                        note = Some(tr("Замах сбит!", "Attack interrupted!"));
                     }
                 }
             }
             "unarmed" => {
                 if crate::mastery::has_milestone(&st_now, "unarmed", 25) && self.cancel_windup(victim) {
                     give_effect(host, target, "minecraft:slowness", 1, 1);
-                    note.get_or_insert("Джеб сбил замах!");
+                    note.get_or_insert(tr("Джеб сбил замах!", "Jab interrupted the attack!"));
                 }
                 if crate::mastery::has_milestone(&st_now, "unarmed", 50) {
                     push_away(host, 0.55, 0.15);
@@ -639,7 +652,7 @@ impl Engine {
             if back || (sneak && facing_away) {
                 let pick = weapon == "common:knife_pickpocket" || off_weapon == "common:knife_pickpocket";
                 extra += (if pick { 4.5 } else { 2.5 }) * crate::mastery::stealth_backstab_mult(&st_now) as f32;
-                note = Some("Удар в спину!");
+                note = Some(tr("Удар в спину!", "Backstab!"));
                 self.practice(host, player, "stealth", 0.45);
                 player.play_sound(host, "minecraft:entity.player.attack.crit", SoundSource::Players, 0.75, 1.35);
                 burst(host, "minecraft:crit", 8);
@@ -660,7 +673,11 @@ impl Engine {
             if riposte {
                 let is_warden = weapon == "common:sword_warden" || off_weapon == "common:sword_warden";
                 extra += riposte_bonus(base_dmg, is_warden, &st_now) as f32;
-                note = Some(if is_warden { "Контрудар дозорного!" } else { "Контрудар!" });
+                note = Some(if is_warden {
+                    tr("Контрудар дозорного!", "Warden's riposte!")
+                } else {
+                    tr("Контрудар!", "Riposte!")
+                });
                 player.play_sound(host, "minecraft:entity.player.attack.crit", SoundSource::Players, 0.9, 1.22);
                 burst(host, "minecraft:crit", 10);
             }
@@ -669,7 +686,7 @@ impl Engine {
         // 4. Топоры против бронированных врагов.
         if is_axe(&weapon) && is_armored_foe(&kind) {
             extra += 2.0;
-            note.get_or_insert("Пробитие брони!");
+            note.get_or_insert(tr("Пробитие брони!", "Armour pierced!"));
             player.play_sound(host, "minecraft:item.shield.break", SoundSource::Players, 0.45, 1.35);
             burst(host, "minecraft:crit", 6);
         }
@@ -678,7 +695,7 @@ impl Engine {
         if is_blunt(&weapon) {
             if is_undead_or_mire(&kind) || is_armored_foe(&kind) {
                 extra += if weapon == "common:mace_quarry" { 3.5 } else { 2.2 };
-                note.get_or_insert("Сокрушение!");
+                note.get_or_insert(tr("Сокрушение!", "Crushing blow!"));
                 player.play_sound(host, "minecraft:block.anvil.land", SoundSource::Players, 0.3, 0.72);
                 burst(host, "minecraft:smoke", 6);
             }
@@ -693,7 +710,7 @@ impl Engine {
         let has_silver_temper = temper.silver || off_temper.silver;
         if undead_mire && (has_silver_dagger || has_silver_temper) {
             extra += if has_silver_dagger { 3.5 } else { 3.0 };
-            note.get_or_insert("Серебро жжёт!");
+            note.get_or_insert(tr("Серебро жжёт!", "Silver burns!"));
             player.play_sound(host, "minecraft:block.fire.extinguish", SoundSource::Players, 0.5, 1.45);
             burst(host, "minecraft:soul_fire_flame", 7);
         }
@@ -712,7 +729,7 @@ impl Engine {
         if stun {
             give_effect(host, target, "minecraft:slowness", 2, 2);
             give_effect(host, target, "minecraft:weakness", 2, 0);
-            note.get_or_insert("Оглушён!");
+            note.get_or_insert(tr("Оглушён!", "Stunned!"));
             burst(host, "minecraft:smoke", 5);
         }
 

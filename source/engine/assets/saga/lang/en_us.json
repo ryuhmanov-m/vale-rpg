@@ -1,8 +1,8 @@
 {
-  "death.attack.saga.overdraw": "%1$s истратил последнюю каплю маны",
-  "death.attack.saga.magic_fire": "%1$s сгорел от чар",
-  "death.attack.saga.magic_fire.player": "%1$s сгорел от чар %2$s",
-  "death.attack.saga.magic_earth": "%1$s пронзён камнем",
-  "death.attack.saga.magic_earth.player": "%1$s пронзён камнем: чары %2$s",
+  "death.attack.saga.overdraw": "%1$s used up their last drop of mana",
+  "death.attack.saga.magic_fire": "%1$s was consumed by magical fire",
+  "death.attack.saga.magic_fire.player": "%1$s was burned to ashes by %2$s's spell",
+  "death.attack.saga.magic_earth": "%1$s was pierced by a flying stone",
+  "death.attack.saga.magic_earth.player": "%1$s was pierced by a stone hurled by %2$s",
   "item.saga.spell": "Spell"
 }

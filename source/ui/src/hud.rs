@@ -2,6 +2,7 @@
 use crate::look::*;
 use mod_api::serde_json::Value;
 use mod_api::{ClientHost, Compound, CrosshairTarget, GameMode, Identifier, ItemStack, LivingRef};
+use saga_protocol::locale::tr;
 use saga_protocol::{RewardKind, RewardsDto};
 
 pub const STATUS: &str = "saga_ui:status";
@@ -320,7 +321,7 @@ pub(super) fn statuses(p: &mut Pen, v: &Value) -> f32 {
     }
     let wound = num(&v["wound"]);
     if wound > 0.0 {
-        let label = format!("Слабость −{}%", (wound * 100.0).round().max(1.0));
+        let label = local_format!("Слабость −{}%", "Weakness −{}%", (wound * 100.0).round().max(1.0));
         let wide = p.width(&label) + 20.0;
         let x = w - wide - 6.0;
         p.d.fill([x, sy, wide, 14.0], 0x900D_0906);
@@ -340,12 +341,12 @@ pub(super) fn statuses(p: &mut Pen, v: &Value) -> f32 {
     // Чары на клинке: жар — на столько ударов, ветер — на столько секунд.
     let fire = num(&v["fire_blade"]);
     if fire > 0.0 {
-        plate(p, w, sy, &format!("Жар клинка · {}", fire.ceil() as i64), 0xFFE0_6A30, 0xFFF2_A66A);
+        plate(p, w, sy, &local_format!("Жар клинка · {}", "Blade Heat · {}", fire.ceil() as i64), 0xFFE0_6A30, 0xFFF2_A66A);
         sy += 17.0;
     }
     let wind = num(&v["wind_edge"]);
     if wind > 0.0 {
-        plate(p, w, sy, &format!("Остриё ветра · {}с", wind.ceil() as i64), 0xFF7F_C4D8, 0xFFBF_E6EE);
+        plate(p, w, sy, &local_format!("Остриё ветра · {}с", "Wind's Edge · {}s", wind.ceil() as i64), 0xFF7F_C4D8, 0xFFBF_E6EE);
         sy += 17.0;
     }
     sy
@@ -382,7 +383,7 @@ fn skill_up(p: &mut Pen, v: &Value) {
     let max = column_width(w);
     let top = if v["promotion"].is_array() { 34.0 } else { 6.0 };
     let title = p.fit(&format!("{name} · {lvl}"), max);
-    let sub = p.fit(if extra.is_empty() { "Навык вырос" } else { extra }, max);
+    let sub = p.fit(if extra.is_empty() { tr("Навык вырос", "Skill improved") } else { extra }, max);
     let wide = p.width(&title).max(p.width(&sub));
     p.d.fill([w - wide - 17.0, top, wide + 10.0, 24.0], 0x900D_0906);
     p.d.fill([w - 7.0, top, 1.0, 24.0], GOLD);
@@ -430,7 +431,10 @@ fn person(host: &dyn ClientHost) -> Option<u32> {
 
 /// Движок не прислал ни одной записи: игра идёт без правил, играть дальше нельзя.
 pub fn broken(p: &mut Pen, host: &dyn ClientHost) {
-    let line = host.translate("saga_ui.broken").unwrap_or_else(|| "Игра загрузилась не полностью. Закройте её и откройте снова.".into());
+    let line = host.translate("saga_ui.broken").unwrap_or_else(|| {
+        tr("Игра загрузилась не полностью. Закройте её и откройте снова.", "The game did not load completely. Close it and open it again.")
+            .into()
+    });
     let [w, h] = p.size();
     let lines = p.wrap(&line, (w - 60.0).min(260.0));
     let wide = lines.iter().map(|l| p.width(l)).fold(0.0, f32::max) + 28.0;
@@ -488,11 +492,14 @@ pub fn prompt(p: &mut Pen, host: &dyn ClientHost, foes: &Foes, bottom: f32) {
     if !foes.can_talk(person(host)) {
         return;
     }
-    let key = host.input_glyph("key.use").map_or_else(|| "ПКМ".to_string(), |g| g.label().to_string());
+    let key = host.input_glyph("key.use").map_or_else(|| tr("ПКМ", "RMB").to_string(), |g| g.label().to_string());
     let sneak = host.local_player().and_then(|me| me.entity().is_shift_key_down(host)) == Some(true);
     let [w, h] = p.size();
-    let (line, col) =
-        if sneak { (format!("{key} — залезть в карман"), GOLD) } else { (format!("{key} — поговорить"), TEXT) };
+    let (line, col) = if sneak {
+        (local_format!("{key} — залезть в карман", "{key} — Pickpocket"), GOLD)
+    } else {
+        (local_format!("{key} — поговорить", "{key} — Talk"), TEXT)
+    };
     let line = p.fit(&line, center_width([w, h], bottom));
     let x = ((w - p.width(&line)) / 2.0).floor();
     p.outlined(&line, [x, (h / 2.0).floor() + 14.0], col);

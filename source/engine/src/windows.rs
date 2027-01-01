@@ -8,6 +8,7 @@ use mod_api::serde_json::{Value, json};
 use mod_api::*;
 use saga_domain::character::workmanship::{Make, stock, variant};
 use saga_ids::SpellId;
+use saga_protocol::locale::{is_ru, tr};
 use saga_protocol::{DiceAct, UiCommand};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -22,7 +23,7 @@ enum Deal {
 
 fn show_finish(row: &mut Value, make: Option<Make>) {
     if let Some(m) = make {
-        row["make"] = json!({"name":m.name, "stat":m.stat, "amount":m.amount});
+        row["make"] = json!({"name":saga_protocol::locale::finish(m.name), "stat":m.stat, "amount":m.amount});
     }
 }
 
@@ -351,7 +352,7 @@ impl Engine {
                     if npc.fence && hot > 0 {
                         let cut = crate::crime::fence_price(price);
                         let mut row = json!({
-                            "n": index, "item": w.item, "name": format!("{name} (чужое)"),
+                            "n": index, "item": w.item, "name": format!("{name} ({})", tr("чужое","stolen")),
                             "count": w.count, "have": hot, "price": cut, "stolen": true,
                         });
                         show_finish(&mut row, make);
@@ -418,10 +419,11 @@ impl Engine {
         let fmt_delta = |delta: f64, unit: &str| -> String {
             let d = (delta * 10.0).round() / 10.0;
             if d.abs() < 0.05 {
-                format!("без изменений ({unit})")
+                format!("{} ({unit})", tr("без изменений", "no change"))
             } else {
                 let sign = if d > 0.0 { "+" } else { "−" };
-                let num = format!("{}", d.abs()).replace('.', ",");
+                let num = d.abs().to_string();
+                let num = if is_ru() { num.replace('.', ",") } else { num };
                 format!("{sign}{num} {unit}")
             }
         };
@@ -437,8 +439,8 @@ impl Engine {
             }
             let cur_dmg = cur.as_ref().map_or(0.0, |s| stat_sum(s, EquipmentSlot::MainHand, "attack_damage"));
             let cur_weapon = !cur_id.is_empty() && (cur_dmg > 0.0 || crate::gear::is_melee_weapon(&cur_id));
-            let now = if cur_weapon { self.translate_item(host, &cur_id) } else { "Без оружия".to_string() };
-            return Some((now, fmt_delta(ware_dmg - cur_dmg, "к урону")));
+            let now = if cur_weapon { self.translate_item(host, &cur_id) } else { tr("Без оружия", "Unarmed").to_string() };
+            return Some((now, fmt_delta(ware_dmg - cur_dmg, tr("к урону", "damage"))));
         }
         // 2. Доспех / одежда
         let eq_slot = crate::bag::part(host, &stack, "minecraft:equippable").and_then(|e| match e.get("slot") {
@@ -465,8 +467,12 @@ impl Engine {
             return None;
         }
         let cur_armor = cur_stack.as_ref().map_or(0.0, |s| stat_sum(s, slot, "armor") + extra_armor(&cur_id));
-        let now = if cur_id.is_empty() { "Ничего не надето".to_string() } else { self.translate_item(host, &cur_id) };
-        Some((now, fmt_delta(ware_armor - cur_armor, "к защите")))
+        let now = if cur_id.is_empty() {
+            tr("Ничего не надето", "Nothing equipped").to_string()
+        } else {
+            self.translate_item(host, &cur_id)
+        };
+        Some((now, fmt_delta(ware_armor - cur_armor, tr("к защите", "armour"))))
     }
 
     fn deal(&self, host: &mut dyn ServerHost, player: PlayerRef, id: &str, deal: Deal, row: usize, count: u32) -> Option<(f64, Value)> {
@@ -496,7 +502,8 @@ impl Engine {
         }
         let bare = bare_item(&w.item);
         if sells && self.skip_owned_map(host, player, bare) {
-            let _ = player.action_bar(host, colored("Эта карта уже есть у тебя в сумке", "#edcb90"));
+            let _ = player
+                .action_bar(host, colored(tr("Эта карта уже есть у тебя в сумке", "You already have this map in your bag"), "#edcb90"));
             return None;
         }
         let count = if sells && is_map_item(bare) { 1 } else { count };
@@ -658,7 +665,7 @@ impl Engine {
         let lib = self.lib();
         let Some(story) = &lib.story else { return };
         let quests = Value::Array(self.journal(host, player, s));
-        let notes = json!(s.notes.iter().rev().collect::<Vec<_>>());
+        let notes = json!(s.notes.iter().rev().map(|note| crate::locale::saved(note)).collect::<Vec<_>>());
         let heard = json!(self.heard_leads(host, player, s, 3));
         if let Some(id) = opened {
             let Ok(Some(v)) = state::WINDOW.get_existing(host, player.uuid()) else { return };
@@ -975,7 +982,11 @@ fn lessons(lib: &Library, s: &State, all: &[Lesson], mut check: impl FnMut(&Less
             && why == Some("too_hard")
             && let Some(sp) = lib.spells.get(id)
         {
-            format!("Нужна ступень «{}»", lib.rank(sp.master as f64))
+            if is_ru() {
+                format!("Нужна ступень «{}»", lib.rank(sp.master as f64))
+            } else {
+                format!("Requires {}", lib.rank(sp.master as f64))
+            }
         } else {
             String::new()
         };
@@ -1067,9 +1078,17 @@ fn plain(v: &Value, lib: &Library) -> Compound {
             }
         }
         "lockpick" => {
-            text.push(format!("Штифты: {} из {}   ·   Отмычек: {}", v["step"], v["total"], v["picks"]));
-            buttons.push(("Повернуть влево".into(), UiCommand::Pick { id, dir: 0 }.to_value()));
-            buttons.push(("Повернуть вправо".into(), UiCommand::Pick { id, dir: 1 }.to_value()));
+            text.push(format!(
+                "{}: {} {} {}   ·   {}: {}",
+                tr("Штифты", "Pins"),
+                v["step"],
+                tr("из", "of"),
+                v["total"],
+                tr("Отмычек", "Lockpicks"),
+                v["picks"]
+            ));
+            buttons.push((tr("Повернуть влево", "Turn left").into(), UiCommand::Pick { id, dir: 0 }.to_value()));
+            buttons.push((tr("Повернуть вправо", "Turn right").into(), UiCommand::Pick { id, dir: 1 }.to_value()));
         }
         "pickpocket" => {
             for r in list("rows") {
@@ -1084,20 +1103,29 @@ fn plain(v: &Value, lib: &Library) -> Compound {
             }
         }
         "dice" => {
-            text.push(format!("Кошелёк: {}   Ставка: {}", v["gold"], v["bet"]));
+            text.push(format!("{}: {}   {}: {}", tr("Кошелёк", "Purse"), v["gold"], tr("Ставка", "Bet"), v["bet"]));
             if v["phase"] == 0 {
                 for (i, b) in list("bets").iter().enumerate() {
-                    buttons.push((format!("Поставить {b} з."), UiCommand::Dice { id, act: DiceAct::Bet, n: Some(i as u64) }.to_value()));
+                    buttons.push((
+                        format!("{} {b} {}", tr("Поставить", "Bet"), tr("з.", "gold")),
+                        UiCommand::Dice { id, act: DiceAct::Bet, n: Some(i as u64) }.to_value(),
+                    ));
                 }
             } else if v["phase"] == 1 {
-                text.push(format!("Твои: {:?}   Соперник: {:?}", v["mine"], v["theirs"]));
-                buttons.push(("Перебросить первую".into(), UiCommand::Dice { id, act: DiceAct::Reroll, n: Some(0) }.to_value()));
-                buttons.push(("Перебросить вторую".into(), UiCommand::Dice { id, act: DiceAct::Reroll, n: Some(1) }.to_value()));
-                buttons.push(("Оставить".into(), UiCommand::Dice { id, act: DiceAct::Keep, n: None }.to_value()));
+                text.push(format!("{}: {}   {}: {}", tr("Твои", "Yours"), v["mine"], tr("Соперник", "Opponent"), v["theirs"]));
+                buttons.push((
+                    tr("Перебросить первую", "Reroll the first die").into(),
+                    UiCommand::Dice { id, act: DiceAct::Reroll, n: Some(0) }.to_value(),
+                ));
+                buttons.push((
+                    tr("Перебросить вторую", "Reroll the second die").into(),
+                    UiCommand::Dice { id, act: DiceAct::Reroll, n: Some(1) }.to_value(),
+                ));
+                buttons.push((tr("Оставить", "Keep both").into(), UiCommand::Dice { id, act: DiceAct::Keep, n: None }.to_value()));
             } else {
-                text.push(format!("Твои: {:?}   Соперник: {:?}", v["mine"], v["theirs"]));
+                text.push(format!("{}: {}   {}: {}", tr("Твои", "Yours"), v["mine"], tr("Соперник", "Opponent"), v["theirs"]));
                 text.push(s(&v["outcome"]));
-                buttons.push(("Сыграть ещё".into(), UiCommand::Dice { id, act: DiceAct::Again, n: None }.to_value()));
+                buttons.push((tr("Сыграть ещё", "Play again").into(), UiCommand::Dice { id, act: DiceAct::Again, n: None }.to_value()));
             }
         }
         "book" => {
@@ -1106,10 +1134,10 @@ fn plain(v: &Value, lib: &Library) -> Compound {
             }
             text.push(s(&v["text"]));
             if v["page"].as_u64().unwrap_or(0) > 0 {
-                buttons.push(("Назад".into(), UiCommand::Book { id, delta: -1 }.to_value()));
+                buttons.push((tr("Назад", "Back").into(), UiCommand::Book { id, delta: -1 }.to_value()));
             }
             if v["page"].as_u64().unwrap_or(0) + 1 < v["pages"].as_u64().unwrap_or(1) {
-                buttons.push(("Дальше".into(), UiCommand::Book { id, delta: 1 }.to_value()));
+                buttons.push((tr("Дальше", "Next").into(), UiCommand::Book { id, delta: 1 }.to_value()));
             }
         }
         "teach" => {
@@ -1203,6 +1231,20 @@ fn plain(v: &Value, lib: &Library) -> Compound {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shop_localizes_a_saved_finish_without_changing_the_trade() {
+        let finish = variant("common:sword_guard", 2);
+        let mut row = json!({"item":"common:sword_guard","price":100});
+        for (ru, expected) in [(false, "Fine edge"), (true, "Тонкая заточка")] {
+            saga_protocol::locale::set_russian(ru);
+            show_finish(&mut row, finish);
+            assert_eq!(row["make"]["name"], expected);
+            assert_eq!(row["make"]["stat"], "attack_damage");
+            assert_eq!(row["item"], "common:sword_guard");
+            assert_eq!(row["price"], 100);
+        }
+    }
 
     #[test]
     fn explicit_training_condition_takes_priority_over_default_grade() {

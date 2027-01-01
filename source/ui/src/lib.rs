@@ -19,6 +19,7 @@ use mod_api::serde_json::{self, Value, json};
 use mod_api::*;
 use saga_protocol::UiCommand;
 use saga_protocol::attachments::{FOES_UI, VIEW as VIEW_KEY, WINDOW as WINDOW_KEY};
+use saga_protocol::locale::{is_ru, set_russian, tr};
 use screen::{PAGE, Screen, sound};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{LazyLock, Mutex, OnceLock};
@@ -146,6 +147,10 @@ impl Mod {
         };
         for action in actions {
             match action {
+                menu::MenuAction::Language => {
+                    self.state.lock().unwrap().menu.title_sel = 0;
+                    let _ = host.request_title_options_page("language".into());
+                }
                 menu::MenuAction::Title(req) => {
                     let _ = host.request_title(req);
                 }
@@ -410,7 +415,7 @@ impl Hooks for Mod {
             return;
         }
         let Ok(place) = Identifier::parse("saga_ui:assets/saga_ui/resourcepacks/theme") else { return };
-        let mut pack = PackRegistration::new(place, PackType::ClientResources, Text::literal("Тёмная бронза"));
+        let mut pack = PackRegistration::new(place, PackType::ClientResources, Text::translate("saga_ui.theme", vec![]));
         pack.always_active = true;
         pack.hidden = true;
         pack.position = PackPosition::Top;
@@ -418,7 +423,10 @@ impl Hooks for Mod {
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
-        host.set_window_title(Some("Долина"));
+        if let Some(lang) = host.translate("saga_ui.locale") {
+            set_russian(lang == "ru_ru");
+        }
+        host.set_window_title(Some(tr("Долина", "The Vale")));
     }
 
     fn menu_background(&self, _: &dyn ClientHost, event: &mut MenuBackgroundEvent<'_>) {
@@ -444,8 +452,7 @@ impl Hooks for Mod {
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
-        // Подписи без файла перевода: непереведённый ключ игра показывает как есть.
-        r.register_key_mapping(KeyRegistration::new(QUICK, "key.keyboard.r").label("Быстрые чары").category("Долина"));
+        r.register_key_mapping(KeyRegistration::new(QUICK, "key.keyboard.r").label("key.saga_ui.quick").category("key.category.saga_ui"));
         let mut payloads = r.payload_handlers();
         let token = payloads.registrar("1").play_to_server_typed::<Press>(PayloadId("saga_ui:press".into()), |press, cx| {
             let Ok(player) = cx.player() else { return Ok(()) };
@@ -556,6 +563,14 @@ impl Hooks for Mod {
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        if let Some(lang) = host.translate("saga_ui.locale") {
+            let russian = lang == "ru_ru";
+            if is_ru() != russian {
+                set_russian(russian);
+                host.set_window_title(Some(tr("Долина", "The Vale")));
+                self.state.lock().unwrap().widths.clear();
+            }
+        }
         self.recall_mix(host);
         self.run_menu_actions(host);
         let state = &mut *self.state.lock().unwrap();
@@ -832,7 +847,7 @@ impl Hooks for Mod {
         }
         let awake = state.view["rested"] == true;
         pen.frame(if hover { "button_on" } else { "button" }, button);
-        pen.center(if awake { "Встать" } else { "Прервать сон" }, [x, button[1] + 6.], look::TEXT);
+        pen.center(if awake { tr("Встать", "Get up") } else { tr("Прервать сон", "Stop sleeping") }, [x, button[1] + 6.], look::TEXT);
         pen.right("Esc", [x + 92., button[1] + 6.], look::GOLD);
         Flow::Cancel
     }
@@ -858,7 +873,11 @@ impl Hooks for Mod {
                 // На месте трёх скрытых кнопок нижнего ряда, слева от «Назад».
                 let mut pen = Pen::new(event.draw, event.screen.mouse, &mut state.widths);
                 let [w, h] = pen.size();
-                pen.center("Выбери «Долину», чтобы начать заново", [(w / 2.).floor() - 40., h - 22.], look::GOLD);
+                pen.center(
+                    tr("Выбери «Долину», чтобы начать заново", "Select the save to start over"),
+                    [(w / 2.).floor() - 40., h - 22.],
+                    look::GOLD,
+                );
             }
             return;
         }
@@ -1076,11 +1095,15 @@ impl Hooks for Mod {
     /// а на главной странице настроек — кнопка «Настройки Долины».
     fn screen_widgets(&self, host: &dyn ClientHost, event: &mut ScreenWidgetsEvent<'_>) {
         if event.screen.id == "options" && host.options_page().as_deref() == Some("main") {
-            event.widgets.push(ScreenWidget::button(menu::SETTINGS_ID, Text::literal("Настройки Долины"), [6.0, 6.0, 118.0, 20.0]));
+            event.widgets.push(ScreenWidget::button(
+                menu::SETTINGS_ID,
+                Text::literal(tr("Настройки Долины", "Game Settings")),
+                [6.0, 6.0, 118.0, 20.0],
+            ));
         }
         let own = event.screen.id == "creative" || (event.screen.id == "inventory" && event.screen.menu.is_none());
         if own && !self.state.lock().unwrap().view.is_null() {
-            event.widgets.push(ScreenWidget::button("hero", Text::literal("Герой"), [6.0, 6.0, 60.0, 20.0]));
+            event.widgets.push(ScreenWidget::button("hero", Text::literal(tr("Герой", "Character")), [6.0, 6.0, 60.0, 20.0]));
         }
     }
 

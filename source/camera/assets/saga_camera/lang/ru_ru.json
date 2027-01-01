@@ -1,9 +1,9 @@
 {
   "key.category.saga_camera": "Камера",
   "key.saga_camera.shoulder": "Сменить плечо",
-  "key.saga_camera.zoom": "Держать: колесо меняет расстояние",
-  "key.saga_camera.closer": "Камера ближе",
-  "key.saga_camera.farther": "Камера дальше",
+  "key.saga_camera.zoom": "Менять расстояние колёсиком (удерживать)",
+  "key.saga_camera.closer": "Приблизить камеру",
+  "key.saga_camera.farther": "Отдалить камеру",
   "setting.saga_camera.third": "Вид от третьего лица",
   "setting.saga_camera.left": "Камера за левым плечом",
   "setting.saga_camera.distance": "Расстояние камеры",

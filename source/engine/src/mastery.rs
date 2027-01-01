@@ -8,6 +8,7 @@ use crate::state::{self, State};
 use mod_api::serde_json::{Value, json};
 use mod_api::*;
 use saga_domain::character as dom;
+use saga_protocol::locale::tr;
 
 pub use saga_domain::character::{
     GainReport, SKILLS, bonus_text, find_skill as find, grade_name, is_merged_legacy_skill, legacy_skill_for, rank_label, weapon_style,
@@ -108,15 +109,15 @@ pub fn sheet_rows(lib: &Library, s: &State) -> Vec<Value> {
             let mut links: Vec<String> = def
                 .cross
                 .iter()
-                .filter_map(|&(other, share)| Some(format!("{} ({}%)", find(other)?.name, (share * 100.0).round() as i64)))
+                .filter_map(|&(other, share)| Some(format!("{} ({}%)", find(other)?.name(), (share * 100.0).round() as i64)))
                 .collect();
-            links.push(format!("каждые 5 ур. → {stat_name} +1"));
+            links.push(format!("{} → {stat_name} +1", tr("каждые 5 ур.", "every 5 levels")));
             let milestones: Vec<Value> =
-                def.milestones.iter().map(|m| json!({ "at": m.at, "text": m.text, "unlocked": lvl >= m.at })).collect();
+                def.milestones.iter().map(|m| json!({ "at": m.at, "text": m.text(), "unlocked": lvl >= m.at })).collect();
             let mut row = json!({
                 "id": def.id,
-                "name": def.name,
-                "about": def.about,
+                "name": def.name(),
+                "about": def.about(),
                 "value": lvl,
                 "base": lvl,
                 "progress": progress,
@@ -125,7 +126,7 @@ pub fn sheet_rows(lib: &Library, s: &State) -> Vec<Value> {
                 "rank": rank_label(cap),
                 "effect": bonus_text(def.id, f64::from(lvl)),
                 "links": links.join(" · "),
-                "teacher": def.teacher_hint,
+                "teacher": def.teacher_hint(),
                 "milestones": milestones,
             });
             if let Some(&legacy_id) = legacy_skill_for(def.id).iter().find(|&&k| lib.stats.contains_key(k)) {
@@ -191,6 +192,34 @@ mod tests {
             );
         }
         lib
+    }
+
+    #[test]
+    fn english_hero_sheet_keeps_skill_ids_and_translates_every_detail() {
+        let mut lib = test_lib();
+        for (id, name) in [
+            ("strength", "Strength"),
+            ("agility", "Dexterity"),
+            ("endurance", "Endurance"),
+            ("intellect", "Intellect"),
+            ("perception", "Perception"),
+            ("speech", "Speech"),
+        ] {
+            lib.stats.get_mut(id).unwrap().name = name.into();
+        }
+        let s = State::default();
+        let ru = sheet_rows(&lib, &s);
+        saga_protocol::locale::set_russian(false);
+        let en = sheet_rows(&lib, &s);
+        saga_protocol::locale::set_russian(true);
+        assert_eq!(en.len(), SKILLS.len());
+        for (old, new) in ru.iter().zip(&en) {
+            for key in ["id", "value", "base", "cap", "progress", "slowed"] {
+                assert_eq!(old[key], new[key]);
+            }
+            assert_ne!(old["name"], new["name"]);
+            assert!(!new.to_string().chars().any(|c| ('\u{400}'..='\u{4ff}').contains(&c)), "{new}");
+        }
     }
 
     #[test]

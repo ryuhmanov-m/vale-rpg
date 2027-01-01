@@ -1,6 +1,7 @@
 //! Чистые правила снаряжения, кузнечной подгонки, масел, сетов и боевого контрудара.
 
 use crate::character::skills::{block_riposte_mult_for, stealth_notice_mult_for};
+use saga_ids::locale::tr;
 use serde::{Deserialize, Serialize};
 
 /// Тип активного масла / настойки на оружии или стрелах.
@@ -21,11 +22,11 @@ impl Oil {
         }
     }
 
-    pub const fn label(self) -> &'static str {
+    pub fn label(self) -> &'static str {
         match self {
-            Self::Swamp => "Болотный яд",
-            Self::Pitch => "Огненная смола",
-            Self::Silver => "Серебряная мазь",
+            Self::Swamp => tr("Болотный яд", "Swamp Venom"),
+            Self::Pitch => tr("Огненная смола", "Fire Pitch"),
+            Self::Silver => tr("Серебряная мазь", "Silver Salve"),
         }
     }
 }
@@ -60,9 +61,9 @@ impl Temper {
 
 pub fn temper_label(kind: &str) -> &'static str {
     match kind {
-        "light" => "Облегчённый",
-        "heavy" => "Утяжелённый",
-        "silver" => "Посеребрённый",
+        "light" => tr("Облегчённый", "Lightened"),
+        "heavy" => tr("Утяжелённый", "Weighted"),
+        "silver" => tr("Посеребрённый", "Silvered"),
         _ => "",
     }
 }
@@ -98,7 +99,11 @@ pub fn consume_fire_blade_charge(charges: &mut u8, kind: &str) -> Option<(f32, i
     }
     *charges -= 1;
     let troll = kind == "common:swamp_troll";
-    let msg = if troll { "Огонь сбил регенерацию тролля!" } else { "Жар клинка!" };
+    let msg = if troll {
+        tr("Огонь сбил регенерацию тролля!", "Fire stopped the troll's healing!")
+    } else {
+        tr("Жар клинка!", "Blade Heat!")
+    };
     Some((2.5, 80, msg, troll))
 }
 

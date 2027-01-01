@@ -1,6 +1,7 @@
 //! Разговор: имя, реплика и ответы поверх тени у нижнего края.
 use crate::look::*;
 use crate::screen::{Act, Screen};
+use saga_protocol::locale::tr;
 
 /// Знаков в секунду: чуть быстрее, чем читают вслух.
 const SPEED: u64 = 60;
@@ -121,8 +122,8 @@ impl Screen {
         let last = self.page + 1 >= self.pages;
         p.icon("next", [x - 8.0, y + bob]);
         let line = match (last, self.pages) {
-            (true, _) => "Пробел — закончить".to_string(),
-            (_, n) => format!("Пробел — дальше  {}/{n}", self.page + 1),
+            (true, _) => tr("Пробел — закончить", "Space to finish").to_string(),
+            (_, n) => local_format!("Пробел — дальше  {}/{n}", "Space to continue  {}/{n}", self.page + 1),
         };
         p.right(&line, [x - 13.0, y], DIM);
     }

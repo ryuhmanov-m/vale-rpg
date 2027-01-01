@@ -1,0 +1,13 @@
+id = "saga_drops"
+name = "Saga: Dropped Items"
+version = "0.1.0"
+description = "Dropped items tumble and come to rest on the ground."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "0e2425c285a7a7e1b85770556440fa23cc71da8592f3702606e5775c83b35cf5b46e76a898541b93adf8e9e8828078c43be8c1b0fb12775c34cf1a6ec34c40e8"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

@@ -4,19 +4,20 @@ use crate::pack::Thing;
 use crate::screen::{Act, Screen};
 use mod_api::serde_json::Value;
 use mod_api::{ClientHost, ComponentId, Compound, GuiEntity, GuiEntityLook, GuiEntityView, Identifier, ItemResource, ItemStack, Tag};
+use saga_protocol::locale::tr;
 
 const ROW: f32 = 20.0;
 /// Вид: тег `saga:<имя>`, название, вещь для значка. Порядок — как в сумке.
-const KINDS: [(&str, &str, &str); 9] = [
-    ("", "Всё", "minecraft:bundle"),
-    ("weapon", "Оружие", "minecraft:iron_sword"),
-    ("armor", "Доспехи", "minecraft:iron_chestplate"),
-    ("food", "Еда", "minecraft:bread"),
-    ("potion", "Зелья", "common:potion_heal"),
-    ("herb", "Травы", "common:singing_grass"),
-    ("trophy", "Трофеи", "common:wolf_pelt"),
-    ("quest", "Для поручений", "minecraft:paper"),
-    ("", "Разное", "minecraft:lantern"),
+const KINDS: [(&str, (&str, &str), &str); 9] = [
+    ("", ("Всё", "All"), "minecraft:bundle"),
+    ("weapon", ("Оружие", "Weapons"), "minecraft:iron_sword"),
+    ("armor", ("Доспехи", "Armor"), "minecraft:iron_chestplate"),
+    ("food", ("Еда", "Food"), "minecraft:bread"),
+    ("potion", ("Зелья", "Potions"), "common:potion_heal"),
+    ("herb", ("Травы", "Herbs"), "common:singing_grass"),
+    ("trophy", ("Трофеи", "Trophies"), "common:wolf_pelt"),
+    ("quest", ("Для поручений", "Quest items"), "minecraft:paper"),
+    ("", ("Разное", "Other"), "minecraft:lantern"),
 ];
 const OTHER: usize = KINDS.len() - 1;
 
@@ -176,7 +177,7 @@ pub fn look(host: &dyn ClientHost, what: &ItemResource) -> Look {
     };
     let name = host.hover_name(stack);
     let label = match part(host, stack, "minecraft:custom_data") {
-        Some(Tag::Compound(data)) => variant_label(&name, &word(&data, "saga_make")),
+        Some(Tag::Compound(data)) => variant_label(&name, saga_protocol::locale::finish(&word(&data, "saga_make"))),
         _ => name.clone(),
     };
     let nutrition = if KINDS[kind].0 == "food" { nutrition(host, stack).unwrap_or(0) } else { 0 };
@@ -212,7 +213,7 @@ fn word(c: &Compound, key: &str) -> String {
 }
 
 pub(crate) fn short(n: f64) -> String {
-    format!("{}", (n * 10.0).round() / 10.0).replace('.', ",")
+    format!("{}", (n * 10.0).round() / 10.0).replace('.', tr(",", "."))
 }
 
 pub(crate) fn signed_short(delta: f64) -> Option<String> {
@@ -246,41 +247,43 @@ pub(crate) fn damage(host: &dyn ClientHost, stack: &ItemStack) -> f64 {
 
 /// Скорость удара — свойство оружия до учёта навыка, вида удара и подгонки кузнеца.
 pub(crate) fn pace(modifier: f64) -> String {
-    format!("{}", ((4. + modifier) * 100.).round() / 100.).replace('.', ",")
+    format!("{}", ((4. + modifier) * 100.).round() / 100.).replace('.', tr(",", "."))
 }
 
 /// Числа вещи читаем с конкретного экземпляра, включая работу мастера.
-fn numbers(host: &dyn ClientHost, stack: &ItemStack) -> Vec<(&'static str, String)> {
+fn numbers(host: &dyn ClientHost, stack: &ItemStack, wears_out: bool) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
     let (hit, armor) = (damage(host, stack), bonus(host, stack, "armor"));
     if hit > 0.0 {
-        out.push(("Урон", short(hit + 1.0)));
+        out.push((tr("Урон", "Damage"), short(hit + 1.0)));
     }
     if armor > 0.0 {
-        out.push(("Защита", short(armor)));
+        out.push((tr("Защита", "Armor"), short(armor)));
     }
     let speed = bonus(host, stack, "attack_speed");
     if speed != 0. {
-        out.push(("Темп удара", pace(speed)));
+        out.push((tr("Темп удара", "Attack speed"), pace(speed)));
     }
     if let Some(diff) = signed_short(bonus(host, stack, "movement_speed") * 100.) {
-        out.push(("Скорость бега", format!("{diff}%")));
+        out.push((tr("Скорость бега", "Run speed"), format!("{diff}%")));
     }
     if let Some(n) = nutrition(host, stack) {
-        out.push(("Лечит", n.to_string()));
+        out.push((tr("Лечит", "Healing"), n.to_string()));
     }
-    let most = number(part(host, stack, "minecraft:max_damage").as_ref()) as i64;
-    if most > 0 {
+    if wears_out
+        && let most = number(part(host, stack, "minecraft:max_damage").as_ref()) as i64
+        && most > 0
+    {
         let left = (most - i64::from(stack.damage())).max(0);
-        out.push(("Прочность", format!("{left} / {most}")));
+        out.push((tr("Прочность", "Durability"), format!("{left} / {most}")));
     }
     if let Some(Tag::Compound(data)) = part(host, stack, "minecraft:custom_data") {
         let make = word(&data, "saga_make");
         if !make.is_empty() {
-            out.push(("Отделка", make));
+            out.push((tr("Отделка", "Finish"), saga_protocol::locale::finish(&make).to_owned()));
         }
         if let Some(t) = temper_of(&data) {
-            out.push(("Ковка", t.into()));
+            out.push((tr("Ковка", "Forging"), t.into()));
         }
     }
     out
@@ -291,11 +294,11 @@ fn temper_of(data: &Compound) -> Option<&'static str> {
     let balance = word(data, "saga_balance");
     let silver = data.get(&"saga_silver".into()).map_or(old == "silver", |t| number(Some(t)) != 0.);
     match (if balance.is_empty() { old.as_str() } else { &balance }, silver) {
-        ("light", true) => Some("Облегчённый, серебро"),
-        ("heavy", true) => Some("Утяжелённый, серебро"),
-        ("light", false) => Some("Облегчённый (+скорость)"),
-        ("heavy", false) => Some("Утяжелённый (+урон)"),
-        (_, true) => Some("Посеребрённый (+нежить)"),
+        ("light", true) => Some(tr("Облегчённый, серебро", "Light, silvered")),
+        ("heavy", true) => Some(tr("Утяжелённый, серебро", "Heavy, silvered")),
+        ("light", false) => Some(tr("Облегчённый (+скорость)", "Light (+speed)")),
+        ("heavy", false) => Some(tr("Утяжелённый (+урон)", "Heavy (+damage)")),
+        (_, true) => Some(tr("Посеребрённый (+нежить)", "Silvered (vs. undead)")),
         _ => None,
     }
 }
@@ -313,14 +316,14 @@ fn lore(host: &dyn ClientHost, stack: &ItemStack) -> String {
 /// У обычных вещей описания нет: говорим, на что они годятся.
 fn plain(kind: usize) -> &'static str {
     match KINDS[kind].0 {
-        "weapon" => "Простое оружие, без клейма мастера.",
-        "armor" => "Простой доспех. Не красит, зато бережёт.",
-        "food" => "Еда. Подкрепляет и возвращает силы.",
-        "potion" => "Зелье. Пить до дна.",
-        "herb" => "Трава. Пригодится лекарю.",
-        "trophy" => "Добыча. Кто-нибудь да купит.",
-        "quest" => "Нужно для дела. Терять нельзя.",
-        _ => "Вещь как вещь.",
+        "weapon" => tr("Простое оружие, без клейма мастера.", "A plain weapon with no maker's mark."),
+        "armor" => tr("Простой доспех. Не красит, зато бережёт.", "Plain armor. Nothing fancy, but it keeps you in one piece."),
+        "food" => tr("Еда. Подкрепляет и возвращает силы.", "A bite to eat to get your strength back."),
+        "potion" => tr("Зелье. Пить до дна.", "A potion. Drink it all."),
+        "herb" => tr("Трава. Пригодится лекарю.", "An herb. A healer might have a use for it."),
+        "trophy" => tr("Добыча. Кто-нибудь да купит.", "A trophy. Someone will buy it."),
+        "quest" => tr("Нужно для дела. Терять нельзя.", "Needed for a quest. Best keep it safe."),
+        _ => tr("Вещь как вещь.", "Nothing unusual about it."),
     }
 }
 
@@ -333,19 +336,22 @@ pub fn describe(host: &dyn ClientHost, stack: &ItemStack) -> String {
 pub fn stolen_from(host: &dyn ClientHost, stack: &ItemStack) -> Option<String> {
     let Some(Tag::Compound(data)) = part(host, stack, "minecraft:custom_data") else { return None };
     let Some(Tag::Compound(s)) = data.get(&"saga_stolen".into()) else { return None };
-    let name = word(s, "name");
-    Some(if name.is_empty() { word(s, "area") } else { name })
+    // В старых вещах name записано на языке кражи. Если область уже
+    // недоступна, показываем лишь метку, без чужой подписи и служебного ID.
+    let area = word(s, "area");
+    Some(host.translate(&format!("area.{}", area.replacen(':', ".", 1))).unwrap_or_default())
 }
 
 /// Ячейка-значок с общим числом. Длинное число выходит за край вправо, к имени.
 fn picture(p: &mut Pen, host: &dyn ClientHost, stack: &ItemStack, count: u32, [x, y]: [f32; 2]) -> (f32, bool) {
     p.picture("slot", [x, y], [18.0, 18.0], None);
     p.d.item_stack(stack, [x + 1.0, y + 1.0], 16.0);
-    let stolen = stolen_from(host, stack).is_some();
+    let data = part(host, stack, "minecraft:custom_data");
+    let stolen = matches!(&data, Some(Tag::Compound(data)) if matches!(data.get(&"saga_stolen".into()), Some(Tag::Compound(_))));
     if stolen {
         p.d.fill([x + 2.0, y + 2.0, 3.0, 3.0], 0xFFED_8140);
     }
-    if let Some(Tag::Compound(data)) = part(host, stack, "minecraft:custom_data")
+    if let Some(Tag::Compound(data)) = data
         && (data.contains_key(&"saga_make".into()) || temper_of(&data).is_some())
     {
         p.d.fill([x + 13.0, y + 2.0, 3.0, 3.0], 0xFF88_C8F0);
@@ -382,7 +388,7 @@ pub(super) fn stack_label(p: &mut Pen, name: &str, [x, y]: [f32; 2], room: f32, 
         return label(p, name, [x, y], room, color);
     }
     const COPPER: u32 = 0xFFD9_8C65;
-    let mark = "чужое";
+    let mark = tr("чужое", "stolen");
     if p.width(name) + 6. + p.width(mark) <= room {
         p.text(name, [x, y + 6.], color);
         p.right(mark, [x + room, y + 6.], COPPER);
@@ -409,7 +415,7 @@ impl Screen {
         self.hit(p, field, Act::Search);
         let empty = self.query.is_empty();
         if empty && !self.searching {
-            p.text("Поиск…", [x + 5., y + 4.], FAINT);
+            p.text(tr("Поиск…", "Search…"), [x + 5., y + 4.], FAINT);
             p.right("/", [x + w - 5., y + 4.], BRONZE);
             return;
         }
@@ -434,7 +440,7 @@ impl Screen {
     pub fn bag(&mut self, p: &mut Pen, host: &dyn ClientHost, v: &Value, r: Rect) {
         let all = self.goods.clone();
         // Виды: пустые тусклые, выбранный подписан.
-        for (i, (_, name, icon)) in KINDS.iter().enumerate() {
+        for (i, (_, (ru, en), icon)) in KINDS.iter().enumerate() {
             let cell = [r[0] + i as f32 * 21.0, r[1] - 1.0, 20.0, 20.0];
             let some = i == 0 || all.iter().any(|t| t.look.kind == i);
             p.frame(if i == self.sort { "tab_on" } else { "tab" }, cell);
@@ -445,14 +451,15 @@ impl Screen {
                 p.d.fill([cell[0] + 1.0, cell[1] + 1.0, 18.0, 18.0], fade(GRAPHITE, 0.7));
             }
             if inside(cell, p.mouse) && i != self.sort {
-                self.tips.push((name.to_string(), GOLD));
+                self.tips.push((tr(ru, en).to_string(), GOLD));
             }
             self.hit(p, cell, Act::Kind(i));
         }
         let shown = bag_rows(all.iter().map(|t| (t.look.kind, t.look.search_name.as_str())), self.sort, &self.query);
         let head = r[0] + 21.0 * KINDS.len() as f32 + 5.0;
         let room = r[0] + r[2] - head;
-        let name = KINDS[self.sort].1;
+        let (ru, en) = KINDS[self.sort].1;
+        let name = tr(ru, en);
         let width = if room >= p.width(name) + 76. {
             p.text(name, [head, r[1] + 5.], GOLD);
             (room - p.width(name) - 8.).min(116.)
@@ -481,7 +488,7 @@ impl Screen {
             let end = r[0] + r[2] - 4.0;
             if let Some(n) = t.slot.filter(|n| *n == 40 || *n >= 44) {
                 let n = if n == 40 { hand.unwrap_or(0) } else { n - 44 };
-                p.right(&format!("{}л", n + 1), [end, r[1] + 6.0], GOLD);
+                p.right(&local_format!("{}л", "{}L", n + 1), [end, r[1] + 6.0], GOLD);
             } else if t.worn() {
                 p.icon("done", [end - 7.0, r[1] + 6.0]);
             } else if let Some(n) = t.slot.filter(|n| *n < 9) {
@@ -501,7 +508,7 @@ impl Screen {
             stack_label(p, &t.look.label, [r[0] + 24.0 + extra, r[1]], room - extra, on, stolen);
         }
         if shown.is_empty() {
-            let label = if self.query.trim().is_empty() { "Пусто" } else { "Не найдено" };
+            let label = if self.query.trim().is_empty() { tr("Пусто", "Empty") } else { tr("Не найдено", "No matches") };
             p.center(label, [well[0] + half / 2.0, top + 14.0], FAINT);
         }
         let x = well[0] + half + 7.0;
@@ -528,7 +535,8 @@ impl Screen {
             y += 11.0;
         }
         if y < r[1] + 30.0 {
-            let line = p.fit(KINDS[t.look.kind].1, r[2] - 41.0);
+            let (ru, en) = KINDS[t.look.kind].1;
+            let line = p.fit(tr(ru, en), r[2] - 41.0);
             p.text(&line, [r[0] + 41.0, y], DIM);
         }
         y = r[1] + 41.0;
@@ -541,30 +549,33 @@ impl Screen {
             } else {
                 20.
             };
-        let mut facts = numbers(host, t.stack());
         // Без песочницы вещи не изнашиваются.
-        facts.retain(|(name, _)| *name != "Прочность" || v["sandbox"] == true);
+        let mut facts = numbers(host, t.stack(), v["sandbox"] == true);
         let price = &v["prices"][t.look.id.as_str()];
         if price.is_number() {
-            facts.push(("При продаже", format!("около {} з.", money(int(price)))));
+            facts.push((tr("При продаже", "Sell price"), local_format!("около {} з.", "about {} gold", money(int(price)))));
         }
         let current = t.worn_at(host).or_else(|| if hands { host.local_player()?.selected_slot(host) } else { None });
         if !t.worn()
             && let Some(old) = self.goods.iter().find(|other| current.is_some() && other.slot == current && other.look.what != t.look.what)
         {
-            let line = p.fit(&format!("Сейчас: {}", old.look.name), r[2]);
+            let line = p.fit(&local_format!("Сейчас: {}", "Equipped: {}", old.look.name), r[2]);
             p.text(&line, [r[0], y], GOLD);
             y += 10.0;
             let stat = if hands { "attack_damage" } else { "armor" };
             let delta = bonus(host, t.stack(), stat) - bonus(host, old.stack(), stat);
             if let Some(diff) = signed_short(delta) {
-                facts.insert(0, (if hands { "К урону" } else { "К защите" }, diff));
+                facts.insert(0, (if hands { tr("К урону", "Damage") } else { tr("К защите", "Armor") }, diff));
             }
         }
         let lore = describe(host, t.stack());
         let mut lines: Vec<_> = p.wrap(&lore, r[2] - 7.).into_iter().filter(|l| !l.is_empty()).map(|l| (l, TEXT)).collect();
         if let Some(area_name) = stolen_from(host, t.stack()) {
-            let mark = if area_name.is_empty() { "Чужое".to_string() } else { format!("Чужое · {area_name}") };
+            let mark = if area_name.is_empty() {
+                tr("Чужое", "Stolen").to_string()
+            } else {
+                local_format!("Чужое · {area_name}", "Stolen · {area_name}")
+            };
             lines.insert(0, (p.fit(&mark, r[2] - 7.), 0xFFED_8140));
         }
         let id = format!("{}:{:?}:{}", t.look.id, t.slot, t.key);
@@ -582,7 +593,8 @@ impl Screen {
             let focus = t.look.id.contains("staff") && panel(host)[active].as_ref().is_some_and(|s| spell(host, s).is_some());
             let blocked = (two(t) && !focus) || self.goods.iter().any(|x| x.slot == Some(active) && two(x));
             let shield = t.look.id.contains("shield");
-            for (i, title) in ["В правую руку", "В левую руку"].into_iter().enumerate() {
+            for (i, title) in [tr("В правую руку", "Right hand"), tr("В левую руку", "Left hand")].into_iter().enumerate()
+            {
                 let cell = [r[0], floor + 11.0 + 16.0 * i as f32, r[2], 15.0];
                 if i == 0 && (shield || t.slot == Some(active)) {
                     continue;
@@ -592,18 +604,22 @@ impl Screen {
                 }
                 self.button(p, cell, title, GOLD, Act::Hand(i == 1));
             }
-            let title = if two(t) && !focus { "Обе руки".into() } else { format!("Ячейка {}", active + 1) };
+            let title = if two(t) && !focus {
+                tr("Обе руки", "Both hands").into()
+            } else {
+                local_format!("Ячейка {}", "Slot {}", active + 1)
+            };
             p.text(&title, [r[0], floor], DIM);
             return;
         }
         let label = match t.act() {
-            "equip" if KINDS[t.look.kind].0 == "weapon" => "Взять в руку",
-            "equip" => "Надеть",
-            "unequip" => "Снять",
-            "use" if KINDS[t.look.kind].0 == "food" => "Съесть",
-            "use" if t.look.id.contains(":book_") || t.look.id.contains(":note_") => "Читать",
-            "use" if t.look.id == "common:map" || t.look.id.starts_with("common:map_") => "Открыть карту",
-            "use" => "Применить",
+            "equip" if KINDS[t.look.kind].0 == "weapon" => tr("Взять в руку", "Wield"),
+            "equip" => tr("Надеть", "Equip"),
+            "unequip" => tr("Снять", "Unequip"),
+            "use" if KINDS[t.look.kind].0 == "food" => tr("Съесть", "Eat"),
+            "use" if t.look.id.contains(":book_") || t.look.id.contains(":note_") => tr("Читать", "Read"),
+            "use" if t.look.id == "common:map" || t.look.id.starts_with("common:map_") => tr("Открыть карту", "Open map"),
+            "use" => tr("Применить", "Use"),
             _ => return,
         };
         self.button(p, [r[0], floor + 4., r[2], 16.], label, GOLD, Act::Item(n));
@@ -618,7 +634,7 @@ impl Screen {
         mut lines: Vec<(String, u32)>,
         facts: Vec<(&str, String)>,
     ) {
-        let color = |name: &str| if name == "Ковка" { 0xFF9C_CCF2 } else { TEXT };
+        let color = |name: &str| if name == tr("Ковка", "Forging") { 0xFF9C_CCF2 } else { TEXT };
         let fits = facts.iter().all(|(name, n)| p.width(name) + 5. + p.width(n) <= w);
         let room = h - facts.len() as f32 * 10. - 4.;
         if !fits || room < 10. {
@@ -651,14 +667,14 @@ impl Screen {
             let _ = p.d.entity(&GuiEntity::existing(player.entity()), view);
         }
         for (i, (slot, name)) in [
-            (39, "Шлем"),
-            (38, "Нагрудник"),
-            (37, "Поножи"),
-            (36, "Сапоги"),
-            (40, "Левая рука"),
-            (41, "Рубаха"),
-            (42, "Штаны"),
-            (43, "Обувь"),
+            (39, tr("Шлем", "Helmet")),
+            (38, tr("Нагрудник", "Chestplate")),
+            (37, tr("Поножи", "Leggings")),
+            (36, tr("Сапоги", "Boots")),
+            (40, tr("Левая рука", "Left hand")),
+            (41, tr("Рубаха", "Shirt")),
+            (42, tr("Штаны", "Trousers")),
+            (43, tr("Обувь", "Shoes")),
         ]
         .into_iter()
         .enumerate()
@@ -670,12 +686,12 @@ impl Screen {
                 picture(p, host, t.stack(), t.count, at);
                 self.hit(p, cell, Act::Item(n));
                 if inside(cell, p.mouse) {
-                    self.tips.extend([(t.look.name.clone(), GOLD), ("Щелчок — снять".into(), DIM)]);
+                    self.tips.extend([(t.look.name.clone(), GOLD), (tr("Щелчок — снять", "Click to unequip").into(), DIM)]);
                 }
             } else {
                 p.picture("slot", at, [18.0, 18.0], None);
                 if inside(cell, p.mouse) {
-                    self.tips.push((format!("{name}: ничего не надето"), DIM));
+                    self.tips.push((local_format!("{name}: ничего не надето", "{name}: empty"), DIM));
                 }
             }
         }
@@ -698,16 +714,25 @@ impl Screen {
     pub(super) fn chest_rows(&mut self, p: &mut Pen, host: &dyn ClientHost, within: &[(usize, ItemStack)]) {
         let title = text(&self.window["title"]).to_string();
         let theft = self.window["theft"] == true;
-        let (one, whole, accent) =
-            if theft { ("Украсть", "Украсть всё", RED) } else { ("Взять", "Взять всё", GREEN) };
-        let hint = if within.is_empty() {
-            "Щелчок — положить   ·   Esc — закрыть"
-        } else if theft {
-            "Щелчок — украсть или положить   ·   R — украсть всё   ·   Esc — закрыть"
+        let (one, whole, accent) = if theft {
+            (tr("Украсть", "Steal"), tr("Украсть всё", "Steal all"), RED)
         } else {
-            "Щелчок — взять или положить   ·   R — взять всё   ·   Esc — закрыть"
+            (tr("Взять", "Take"), tr("Взять всё", "Take all"), GREEN)
         };
-        let r = self.panel(p, [420.0, 236.0], if title.is_empty() { "Сундук" } else { &title }, hint);
+        let hint = if within.is_empty() {
+            tr("Щелчок — положить   ·   Esc — закрыть", "Click to store   ·   Esc to close")
+        } else if theft {
+            tr(
+                "Щелчок — украсть или положить   ·   R — украсть всё   ·   Esc — закрыть",
+                "Click to steal or store   ·   R to steal all   ·   Esc to close",
+            )
+        } else {
+            tr(
+                "Щелчок — взять или положить   ·   R — взять всё   ·   Esc — закрыть",
+                "Click to take or store   ·   R to take all   ·   Esc to close",
+            )
+        };
+        let r = self.panel(p, [420.0, 236.0], if title.is_empty() { tr("Сундук", "Chest") } else { &title }, hint);
         let half = ((r[2] - 6.0) / 2.0).floor();
         let (top, tall) = (r[1] + 10.0, r[3] - 23.0);
         let all = self.goods.clone();
@@ -719,7 +744,7 @@ impl Screen {
         self.whole = within.iter().map(|(i, _)| *i).collect();
         for side in 0..2 {
             let x = r[0] + side as f32 * (half + 6.0);
-            p.text(if side == 0 { "Внутри" } else { "Твои вещи" }, [x + 2.0, top - 8.0], GOLD);
+            p.text(if side == 0 { tr("Внутри", "Contents") } else { tr("Твои вещи", "Inventory") }, [x + 2.0, top - 8.0], GOLD);
             if side == 0 && lens[0] > 0 {
                 let wide = p.width(whole);
                 let hit = [x + half - wide - 6.0, top - 10.0, wide + 6.0, 11.0];
@@ -730,7 +755,7 @@ impl Screen {
             let well = [x, top + 2.0, half, tall - 2.0];
             p.frame("well", well);
             if lens[side] == 0 {
-                p.center("Пусто", [x + half / 2.0, well[1] + 14.0], FAINT);
+                p.center(tr("Пусто", "Empty"), [x + half / 2.0, well[1] + 14.0], FAINT);
                 continue;
             }
             let acts =
@@ -749,7 +774,7 @@ impl Screen {
             }
         }
         if self.selected(self.focus) < lens[self.focus] {
-            let line = if self.focus == 0 { one } else { "Положить" };
+            let line = if self.focus == 0 { one } else { tr("Положить", "Store") };
             p.center(line, [r[0] + r[2] / 2.0, r[1] + r[3] - 9.0], if self.focus == 0 && theft { RED } else { DIM });
         }
     }

@@ -3,5 +3,13 @@
   "description": "Тёмная бронза",
   "min_format": 100,
   "max_format": 104
+ },
+ "filter": {
+  "block": [
+   {
+    "namespace": "^minecraft$",
+    "path": "^lang/[^der]|^lang/d[^e]|^lang/de[^p]|^lang/e[^n]|^lang/en[^_]|^lang/en_[^u]|^lang/en_u[^s]|^lang/en_us[^.]|^lang/r[^u]|^lang/ru[^_]|^lang/ru_[^r]|^lang/ru_r[^u]|^lang/ru_ru[^.]"
+   }
+  ]
  }
 }

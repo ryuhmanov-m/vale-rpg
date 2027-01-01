@@ -7,6 +7,8 @@ mod ranged;
 pub(crate) use ranged::bow_attack;
 mod reset;
 use magic::{Channel, Magic, Origin};
+use saga_content::data::locale::{Editions, TranslationReader};
+use saga_protocol::locale::{is_ru, set_russian, tr};
 mod rewards;
 use crate::cond::Cond;
 use crate::data::*;
@@ -57,6 +59,8 @@ pub struct Live {
     pressed_at: u64,
     /// Чары на панели: ячейка, имя, цена.
     pub panel: Vec<(u32, String, f64)>,
+    /// Имена чар на предметах записаны вместе с панелью героя.
+    pub panel_russian: Option<bool>,
     /// До этого времени прохожие молчат.
     pub bark_at: u64,
     /// Цель на экране может измениться между проверками поручений по выбору игрока.
@@ -244,6 +248,7 @@ pub struct Ctx {
 #[derive(Default)]
 pub struct Engine {
     lib: RwLock<Arc<Library>>,
+    pub(crate) editions: RwLock<Editions>,
     pub live: Mutex<HashMap<u128, Live>>,
     pub people: Mutex<BTreeMap<String, Person>>,
     pub beasts: Mutex<Vec<Beastling>>,
@@ -284,7 +289,7 @@ pub struct Engine {
     tick: AtomicU64,
     dice: AtomicU64,
     /// Содержание, которое ещё читается, и оставшиеся файлы.
-    unread: Mutex<Option<(Reader, std::vec::IntoIter<(String, Vec<u8>)>)>>,
+    unread: Mutex<Option<TranslationReader>>,
 }
 
 /// Сколько файлов содержания разбирать за такт.
@@ -360,21 +365,21 @@ impl Engine {
 
     /// Файлы содержания пришли. До конца разбора в силе прежнее содержание.
     pub fn receive(&self, files: Vec<(String, Vec<u8>)>) {
-        *self.unread.lock().unwrap() = Some((Reader::default(), files.into_iter()));
+        *self.unread.lock().unwrap() = Some(TranslationReader::new(files));
     }
 
     /// Разбирает очередную порцию файлов. Когда всё разобрано, содержание вступает в силу.
     fn digest(&self, host: &mut dyn ServerHost) {
-        let lib = {
+        let editions = {
             let mut unread = self.unread.lock().unwrap();
-            let Some((reader, files)) = unread.as_mut() else { return };
-            files.by_ref().take(PORTION).for_each(|(id, bytes)| reader.file(&id, &bytes));
-            if files.len() > 0 {
+            let Some(reader) = unread.as_mut() else { return };
+            if !reader.advance(PORTION / 2) {
                 return;
             }
-            let Some((reader, _)) = unread.take() else { return };
-            reader.finish()
+            unread.take().unwrap().finish()
         };
+        let lib = editions.select(is_ru());
+        *self.editions.write().unwrap() = editions;
         lib.problems.iter().for_each(|p| note(host, p));
         note(
             host,
@@ -388,7 +393,6 @@ impl Engine {
                 lib.problems.len()
             ),
         );
-        let lib = Arc::new(lib);
         let first = self.lib().story.is_none();
         *self.lib.write().unwrap() = lib.clone();
         self.index_waits(&lib);
@@ -436,6 +440,7 @@ impl Engine {
         self.unread.lock().unwrap().take();
         // Следующий мир прочитает содержание заново.
         *self.lib.write().unwrap() = Arc::default();
+        *self.editions.write().unwrap() = Editions::default();
     }
 
     /// Сколько активных вспышек света разрешено одновременно и общий предел отложенных очисток.
@@ -868,7 +873,7 @@ impl Engine {
         let st = state::load(host, player.uuid());
         // Веха «Блок и парирование» 75: держит даже удар крупного зверя без пробоя щита!
         if crate::mastery::has_milestone(&st, "block", 75) {
-            let _ = player.action_bar(host, colored("Щит выдержал натиск зверя!", "#e8c872"));
+            let _ = player.action_bar(host, colored(tr("Щит выдержал натиск зверя!", "Your shield held against the beast!"), "#e8c872"));
             return;
         }
         // Пассивный деревянный щит пробит: 35% урона, сильный отброс, короткая задержка, звук треска.
@@ -884,7 +889,7 @@ impl Engine {
         }
         let _ = host.commands().run_command(&format!("effect give {} minecraft:slowness 1 2 true", uuid(player.uuid())));
         player.play_sound(host, "minecraft:item.shield.break", SoundSource::Players, 0.9, 0.85);
-        let _ = player.action_bar(host, colored("Щит треснул под ударом зверя!", "#e08048"));
+        let _ = player.action_bar(host, colored(tr("Щит треснул под ударом зверя!", "The beast cracked your shield!"), "#e08048"));
     }
 
     fn check_stealth_sneak(&self, host: &mut dyn ServerHost, player: PlayerRef, now: u64) {
@@ -1907,7 +1912,7 @@ impl Engine {
             return true;
         }
         if self.afraid(id) {
-            self.say_line(host, player, npc, "fear", "Не подходи!");
+            self.say_line(host, player, npc, "fear", tr("Не подходи!", "Stay back!"));
             return true;
         }
         if self.try_pickpocket(host, player, id, entity) {
@@ -2094,7 +2099,13 @@ impl Engine {
         if !saved.story.is_empty() && saved.story != lib.story_id {
             self.live(player.uuid(), |l| l.unreadable = true);
             note(host, &format!("запись для истории {}, загружена {}", saved.story, lib.story_id));
-            let _ = player.tell(host, Text::literal("Этот герой из другой истории. Запись оставлена без изменений."));
+            let _ = player.tell(
+                host,
+                Text::literal(tr(
+                    "Этот герой из другой истории. Запись оставлена без изменений.",
+                    "This character belongs to another story. Your save is unchanged.",
+                )),
+            );
             return;
         }
         self.live(player.uuid(), |l| l.unreadable = false);
@@ -2219,8 +2230,40 @@ impl Engine {
             .is_some_and(|effects| effects.iter().any(|e| e.id.id(host) == "minecraft:poison"))
     }
 
+    /// Смена языка не запускает вступление заново и не меняет шаги заданий.
+    /// Язык меняется на штатном экране настроек, вне игровых окон.
+    fn language(&self, host: &mut dyn ServerHost) {
+        let russian = match host.translate("saga_ui.locale").as_deref() {
+            Some("ru_ru") => true,
+            Some("en_us") => false,
+            _ => return, // во время перезагрузки ресурсов ещё нет нового словаря
+        };
+        if russian == is_ru() {
+            return;
+        }
+        set_russian(russian);
+        let lib = self.editions.read().unwrap().select(russian);
+        if lib.story.is_none() {
+            return;
+        }
+        *self.lib.write().unwrap() = lib.clone();
+        self.index_waits(&lib);
+        for l in self.live.lock().unwrap().values_mut() {
+            l.view = serde_json::Value::Null;
+            l.untidy = true;
+            l.heard_lines.clear();
+            // Эти одноразовые уведомления уже отформатированы на прежнем языке.
+            // Сами вещи, опыт, обучение и расчёт наград от них не зависят.
+            l.promotion = None;
+            l.skill_up = None;
+            l.rewards = None;
+        }
+        self.refresh_names(host);
+    }
+
     pub fn tick(&self, host: &mut dyn ServerHost) {
         let now = self.tick.fetch_add(1, Ordering::Relaxed) + 1;
+        self.language(host);
         self.digest(host);
         self.gestures(host, now);
         self.end_rattle(host, now);

@@ -4,27 +4,33 @@ use crate::look::*;
 use crate::screen::{Act, Screen};
 use mod_api::serde_json::Value;
 use mod_api::{ClientHost, GuiEntity, GuiEntityLook, GuiEntityView, Identifier};
+use saga_protocol::locale::tr;
 
-const TABS: [&str; 4] = ["ВЕЩИ", "ГЕРОЙ", "ЧАРЫ", "ДЕЛА"];
 const LINE: f32 = 10.0;
 
 impl Screen {
     pub fn hero(&mut self, p: &mut Pen, host: &dyn ClientHost) {
         let hint = match self.tab {
-            0 if self.searching => "Enter — к списку   ·   Esc — сбросить поиск".to_string(),
-            0 if !self.query.is_empty() => "1–9 — на панель / убрать   ·   Esc — сбросить поиск".to_string(),
-            0 => "1–9 — на панель / убрать   ·   / — поиск   ·   Esc — закрыть".to_string(),
-            2 => "1–9 — на панель   ·   ← → — вкладки   ·   Esc — закрыть".to_string(),
-            3 => "↑ ↓ — выбрать   ·   ← → — вкладки   ·   Esc — закрыть".to_string(),
-            _ => "← → — вкладки   ·   Esc — закрыть".to_string(),
+            0 if self.searching => tr("Enter — к списку   ·   Esc — сбросить поиск", "Enter for results   ·   Esc to clear search"),
+            0 if !self.query.is_empty() => {
+                tr("1–9 — на панель / убрать   ·   Esc — сбросить поиск", "1–9 to toggle slots   ·   Esc to clear search")
+            }
+            0 => tr(
+                "1–9 — на панель / убрать   ·   / — поиск   ·   Esc — закрыть",
+                "1–9 to toggle slots   ·   / to search   ·   Esc to close",
+            ),
+            2 => tr("1–9 — на панель   ·   ← → — вкладки   ·   Esc — закрыть", "1–9 to assign   ·   ← → tabs   ·   Esc to close"),
+            3 => tr("↑ ↓ — выбрать   ·   ← → — вкладки   ·   Esc — закрыть", "↑ ↓ select   ·   ← → tabs   ·   Esc to close"),
+            _ => tr("← → — вкладки   ·   Esc — закрыть", "← → tabs   ·   Esc to close"),
         };
         let window = self.window.clone();
-        let r = self.panel(p, [440.0, 252.0], "", &hint);
+        let r = self.panel(p, [440.0, 252.0], "", hint);
         let start = self.header_gold(p, r);
         let width = ((start - r[0] - 8.) / 4.).floor().min(72.);
-        let longest = TABS.iter().map(|name| p.width(name)).fold(1., f32::max);
+        let tabs = [tr("ВЕЩИ", "INVENTORY"), tr("ГЕРОЙ", "HERO"), tr("ЧАРЫ", "SPELLS"), tr("ДЕЛА", "JOURNAL")];
+        let longest = tabs.iter().map(|name| p.width(name)).fold(1., f32::max);
         let scale = ((width - 6.) / longest).min(1.5);
-        for (i, name) in TABS.iter().enumerate() {
+        for (i, name) in tabs.iter().enumerate() {
             let x = r[0] + width * i as f32;
             let tab = [x, r[1] - 20., width, 17.];
             let on = i == self.tab;
@@ -73,32 +79,59 @@ impl Screen {
 
         // Уровень, опыт и очки обучения.
         let (xp, next) = (int(&v["xp"]), int(&v["xp_next"]).max(1));
-        p.text(&format!("Уровень {}", int(&v["level"])), [r[0], r[1]], GOLD);
+        p.text(&local_format!("Уровень {}", "Level {}", int(&v["level"])), [r[0], r[1]], GOLD);
         let end = r[0] + r[2];
-        let points = format!("Очки обучения: {}", int(&v["points"]));
+        let points = local_format!("Очки обучения: {}", "Learning points: {}", int(&v["points"]));
         let x = p.right(&points, [end, r[1]], TEXT) - 10.0;
         p.icon("point", [x, r[1]]);
         tips.push((
             [x, r[1] - 1.0, end - x, 10.0],
-            vec![("Очки обучения".into(), GOLD), ("За каждый уровень. Тратятся на уроки у учителей.".into(), TEXT)],
+            vec![
+                (tr("Очки обучения", "Learning points").into(), GOLD),
+                (
+                    tr("За каждый уровень. Тратятся на уроки у учителей.", "Earned each level. Spend them on lessons with teachers.")
+                        .into(),
+                    TEXT,
+                ),
+            ],
         ));
         let bar = [r[0], r[1] + 11.0, r[2], 9.0];
         p.bar(bar, xp as f32 / next as f32, BRONZE);
         let label = format!("{} / {}", money(xp), money(next));
         let at = (bar[0] + (bar[2] - p.width(&label)) / 2.0).floor();
         p.outlined(&label, [at, bar[1]], TEXT);
-        tips.push((bar, vec![("Опыт".into(), GOLD), (format!("До следующего уровня: {}", money((next - xp).max(0))), TEXT)]));
+        tips.push((
+            bar,
+            vec![
+                (tr("Опыт", "XP").into(), GOLD),
+                (local_format!("До следующего уровня: {}", "XP to next level: {}", money((next - xp).max(0))), TEXT),
+            ],
+        ));
         let mut y = r[1] + 24.0;
         let wound = num(&v["wound"]);
         if wound > 0.0 {
             p.icon("wound", [r[0], y]);
-            let line = p.fit(&format!("Слабость снижает характеристики на {}%", (wound * 100.0).round().max(1.0)), r[2] - 10.0);
+            let line = p.fit(
+                &local_format!(
+                    "Слабость снижает характеристики на {}%",
+                    "Weakness reduces attributes by {}%",
+                    (wound * 100.0).round().max(1.0)
+                ),
+                r[2] - 10.0,
+            );
             p.text(&line, [r[0] + 10.0, y], RED);
             tips.push((
                 [r[0], y - 1.0, r[2], 10.0],
                 vec![
-                    ("Слабость".into(), RED),
-                    ("После смерти силы возвращаются понемногу за двое суток. Выученные приёмы остаются с тобой.".into(), TEXT),
+                    (tr("Слабость", "Weakness").into(), RED),
+                    (
+                        tr(
+                            "После смерти силы возвращаются понемногу за двое суток. Выученные приёмы остаются с тобой.",
+                            "After death, you regain your strength over two days. You keep all the techniques you learned.",
+                        )
+                        .into(),
+                        TEXT,
+                    ),
                 ],
             ));
             y += 12.0;
@@ -117,18 +150,18 @@ impl Screen {
             let actual = body.attribute_value(host, id)?;
             (normal > 0.).then(|| {
                 mod_api::serde_json::json!({
-                    "name":"Скорость шага", "value":100. * actual / normal, "base":100, "percent":true,
-                    "about":"Ловкость и лёгкая обувь ускоряют шаг. При тяжёлом ранении ты идёшь медленнее. Лечение возвращает скорость."
+                    "name":tr("Скорость шага", "Walking speed"), "value":100. * actual / normal, "base":100, "percent":true,
+                    "about":tr("Ловкость и лёгкая обувь ускоряют шаг. При тяжёлом ранении ты идёшь медленнее. Лечение возвращает скорость.", "Dexterity and light shoes quicken your step. Serious wounds slow you down until you heal.")
                 })
             })
         });
         // Умения, которые уже есть среди навыков, второй раз не показываем.
         let skills: Vec<&Value> = list(&v["skills"]).iter().filter(|s| !masteries.iter().any(|m| same_skill(s, m))).collect();
         let sections: [(&str, &str, Vec<&Value>); 4] = [
-            ("stats", "Характеристики", list(&v["stats"]).iter().chain(pace.iter()).collect()),
-            ("masteries", "Навыки", masteries.iter().collect()),
-            ("skills", "Ступени выучки", skills),
-            ("schools", "Школы магии", list(&v["schools"]).iter().collect()),
+            ("stats", tr("Характеристики", "Attributes"), list(&v["stats"]).iter().chain(pace.iter()).collect()),
+            ("masteries", tr("Навыки", "Skills"), masteries.iter().collect()),
+            ("skills", tr("Ступени выучки", "Training ranks"), skills),
+            ("schools", tr("Школы магии", "Schools of magic"), list(&v["schools"]).iter().collect()),
         ];
         for (key, heading, rows) in sections {
             for (i, entry) in rows.into_iter().enumerate() {
@@ -224,11 +257,15 @@ impl Screen {
                 let pct = (prog * 100.0).round() as i64;
                 let head_name = p.fit(text(&s["name"]), width - 38.0);
                 p.text(&head_name, [right, desc_y], GOLD);
-                p.right(&format!("Ур. {value}"), [right + width - 4.0, desc_y], if slowed { 0xFFED_8140 } else { BRIGHT });
+                p.right(
+                    &local_format!("Ур. {value}", "Lv. {value}"),
+                    [right + width - 4.0, desc_y],
+                    if slowed { 0xFFED_8140 } else { BRIGHT },
+                );
                 desc_y += 12.0;
                 let bar = [right, desc_y, (width - 4.0).max(20.0), 9.0];
                 p.bar(bar, prog, if slowed { 0xFFCC_6C28 } else { BRONZE });
-                let lbl = format!("{pct}% до {}", value + 1);
+                let lbl = local_format!("{pct}% до {}", "{pct}% to {}", value + 1);
                 let lx = (bar[0] + (bar[2] - p.width(&lbl)) / 2.0).floor();
                 p.outlined(&lbl, [lx, bar[1]], TEXT);
                 desc_y += 13.0;
@@ -251,7 +288,7 @@ impl Screen {
                     .peekable();
                 if opened.peek().is_some() {
                     add("", DIM);
-                    add("Вехи", GOLD);
+                    add(tr("Вехи", "Milestones"), GOLD);
                     for m in opened {
                         add(&format!("{} — {}", int(&m["at"]), text(&m["text"])), BRIGHT);
                     }
@@ -260,24 +297,29 @@ impl Screen {
                 add(text(&s["name"]), GOLD);
                 match key {
                     "skills" => add(degree(value), DIM),
-                    _ if s["percent"] == true => add(&format!("{}% от обычного шага", bag::short(num(&s["value"]))), BRIGHT),
+                    _ if s["percent"] == true => {
+                        add(&local_format!("{}% от обычного шага", "{}% of normal walking speed", bag::short(num(&s["value"]))), BRIGHT)
+                    }
                     "schools" => {
                         add(text(&s["rank"]), color(&s["color"]));
-                        add(&format!("Мастерство: {value}"), TEXT);
+                        add(&local_format!("Мастерство: {value}", "Mastery: {value}"), TEXT);
                         if let Some(part) = s["practice"].as_f64() {
-                            add(&format!("Практика: {:.0}%", part.clamp(0., 1.) * 100.), DIM);
+                            add(&local_format!("Практика: {:.0}%", "Practice: {:.0}%", part.clamp(0., 1.) * 100.), DIM);
                         }
                     }
                     _ => {
                         if value < base {
-                            add(&format!("Сейчас {value} из {base}: сказывается слабость."), RED);
+                            add(
+                                &local_format!("Сейчас {value} из {base}: сказывается слабость.", "{value} of {base} due to weakness."),
+                                RED,
+                            );
                         } else if value > base {
-                            add(&format!("Своих {base}, прибавлено {}.", value - base), GREEN);
+                            add(&local_format!("Своих {base}, прибавлено {}.", "Base: {base}, bonus: +{}.", value - base), GREEN);
                         } else {
-                            add(&format!("Значение: {value}"), TEXT);
+                            add(&local_format!("Значение: {value}", "Value: {value}"), TEXT);
                         }
                         if s["max"].is_number() {
-                            add(&format!("Предел: {}", int(&s["max"])), DIM);
+                            add(&local_format!("Предел: {}", "Limit: {}", int(&s["max"])), DIM);
                         }
                     }
                 }
@@ -297,7 +339,11 @@ impl Screen {
     fn spells(&mut self, p: &mut Pen, host: &dyn ClientHost, v: &Value, r: Rect) {
         let spells = list(&v["spells"]);
         if spells.is_empty() {
-            p.center("Ты пока не знаешь ни одного заклинания.", [r[0] + r[2] / 2.0, r[1] + 20.0], FAINT);
+            p.center(
+                tr("Ты пока не знаешь ни одного заклинания.", "You haven't learned any spells yet."),
+                [r[0] + r[2] / 2.0, r[1] + 20.0],
+                FAINT,
+            );
             return;
         }
         const TALL: f32 = 22.0;
@@ -350,9 +396,12 @@ impl Screen {
         let lines: Vec<_> = p.wrap(text(&s["about"]), wide - 7.).into_iter().map(|l| (l, TEXT)).collect();
         let bottom = r[1] + deep;
         let action = if let Some(n) = on_panel.iter().position(|id| id.as_deref() == Some(text(&s["id"]))) {
-            Some(("Убрать с панели".to_owned(), Act::Clear(n)))
+            Some((tr("Убрать с панели", "Clear slot").to_owned(), Act::Clear(n)))
         } else {
-            panel.iter().position(Option::is_none).map(|n| (format!("В ячейку {}", n + 1), Act::Put(text(&s["id"]).into(), n)))
+            panel
+                .iter()
+                .position(Option::is_none)
+                .map(|n| (local_format!("В ячейку {}", "Use slot {}", n + 1), Act::Put(text(&s["id"]).into(), n)))
         };
         let mut room = bottom - y;
         let mut low = bottom - 16.;
@@ -365,7 +414,7 @@ impl Screen {
         let id = text(&s["id"]);
         let bound = !id.is_empty() && quick == id;
         if !id.is_empty() && (bound || s["can_quick"] != false) && room >= 31. {
-            let label = if bound { "Убрать с R" } else { "На клавишу R" };
+            let label = if bound { tr("Убрать с R", "Unbind R") } else { tr("На клавишу R", "Bind to R") };
             self.button(p, [x, low, wide, 16.], label, GOLD, Act::Quick(id.into(), bound));
             room -= 20.;
         }
@@ -385,19 +434,19 @@ impl Screen {
             if inside(cell, p.mouse) {
                 p.d.fill([cell[0] + 1.0, cell[1] + 1.0, 18.0, 18.0], 0x30F7_E2A8);
                 let line = if same {
-                    "Убрать с панели".to_string()
+                    tr("Убрать с панели", "Clear slot").to_string()
                 } else {
-                    format!("Положить сюда: {}", text(&s["name"]))
+                    local_format!("Положить сюда: {}", "Assign here: {}", text(&s["name"]))
                 };
                 self.tips.push((line, GOLD));
                 if let Some(stack) = stack.as_ref().filter(|_| !same && on_panel[n].is_none()) {
-                    self.tips.push((format!("{} уйдёт в сумку", host.hover_name(stack)), DIM));
+                    self.tips.push((local_format!("{} уйдёт в сумку", "{} goes back into your inventory", host.hover_name(stack)), DIM));
                 }
             }
             self.hit(p, cell, if same { Act::Clear(n) } else { Act::Put(text(&s["id"]).into(), n) });
         }
         p.picture("hotbar", [left, top], [182.0, 22.0], None);
-        let line = p.fit("Щёлкни чары, затем место на панели", r[2]);
+        let line = p.fit(tr("Щёлкни чары, затем место на панели", "Click a spell, then choose a slot"), r[2]);
         p.center(&line, [r[0] + r[2] / 2.0, top - 11.0], DIM);
     }
 
@@ -415,7 +464,7 @@ impl Screen {
             entries.push(Entry::Quest(v));
         }
         let count = entries.len();
-        for (field, kind) in [("notes", "Запись"), ("heard", "Слух")] {
+        for (field, kind) in [("notes", tr("Запись", "Note")), ("heard", tr("Слух", "Rumor"))] {
             for item in list(&v[field]) {
                 let body = item.as_str().unwrap_or_else(|| text(&item["text"])).trim();
                 if !body.is_empty() {
@@ -425,8 +474,8 @@ impl Screen {
         }
         p.d.fill([right - 7., r[1], 1., r[3]], RULE);
         if entries.is_empty() {
-            p.text("Поручения", [r[0], r[1]], GOLD);
-            p.text("Поручений нет.", [r[0], r[1] + 15.], FAINT);
+            p.text(tr("Поручения", "Quests"), [r[0], r[1]], GOLD);
+            p.text(tr("Поручений нет.", "No quests."), [r[0], r[1] + 15.], FAINT);
             return;
         }
 
@@ -437,7 +486,11 @@ impl Screen {
         let area = [r[0], r[1], half, r[3]];
         for (i, row, on) in self.rows_headed(p, 0, area, &heights, &heads, acts) {
             if heads[i] > 0. {
-                p.text(if i < count { "Поручения" } else { "Записи и слухи" }, [row[0] + 4., row[1] + 3.], GOLD);
+                p.text(
+                    if i < count { tr("Поручения", "Quests") } else { tr("Записи и слухи", "Notes and rumors") },
+                    [row[0] + 4., row[1] + 3.],
+                    GOLD,
+                );
             }
             let y = row[1] + heads[i] + 4.;
             let (label, tint) = match entries[i] {
@@ -445,7 +498,7 @@ impl Screen {
                     let done = q["done"] == true;
                     p.icon(if done { "done" } else { "quest" }, [row[0] + 4., y]);
                     let title = text(&q["title"]);
-                    (if title.is_empty() { "Цель" } else { title }, if done { FAINT } else { TEXT })
+                    (if title.is_empty() { tr("Цель", "Objective") } else { title }, if done { FAINT } else { TEXT })
                 }
                 Entry::Note { body, .. } => {
                     p.d.fill([row[0] + 6., y + 3., 2., 2.], BRONZE);
@@ -471,19 +524,19 @@ impl Screen {
         if let Entry::Quest(q) = entry {
             let from = text(&q["from"]).trim();
             if !from.is_empty() {
-                add(&format!("От: {from}"), BRONZE);
+                add(&local_format!("От: {from}", "From: {from}"), BRONZE);
             }
         }
         if !text(&item["when"]).is_empty() {
             add(text(&item["when"]), FAINT);
         } else if let Some(day) = item["day"].as_u64() {
-            add(&format!("День {day}"), FAINT);
+            add(&local_format!("День {day}", "Day {day}"), FAINT);
         }
         match entry {
             Entry::Quest(q) => {
                 if q["done"] == true {
                     let result = text(&q["result"]);
-                    add(if result.is_empty() { "Выполнено" } else { result }, GREEN);
+                    add(if result.is_empty() { tr("Выполнено", "Completed") } else { result }, GREEN);
                 } else {
                     add(text(&q["goal"]), TEXT);
                     if !text(&q["journal"]).is_empty() && q["journal"] != q["goal"] {
@@ -493,14 +546,20 @@ impl Screen {
                     if q["current"] == false
                         && let Some(id) = q["id"].as_str()
                     {
-                        self.button(p, [right, r[1] + height - 16., wide, 16.], "В начало списка", GOLD, Act::Track(id.to_owned()));
+                        self.button(
+                            p,
+                            [right, r[1] + height - 16., wide, 16.],
+                            tr("В начало списка", "Track quest"),
+                            GOLD,
+                            Act::Track(id.to_owned()),
+                        );
                         height -= 21.;
                     }
                 }
             }
             Entry::Note { body, .. } => add(body, TEXT),
         }
-        let key = format!("дела/{selected}/{title}");
+        let key = format!("journal/{selected}/{title}");
         self.description(p, &key, [right, r[1], wide, height], &details);
     }
 }
@@ -531,9 +590,9 @@ fn pips(p: &mut Pen, right: f32, y: f32, value: i64) {
 
 pub(crate) fn degree(value: i64) -> &'static str {
     match value {
-        ..=0 => "Не обучен",
-        1 => "Ученик",
-        2 => "Умелец",
-        _ => "Мастер",
+        ..=0 => tr("Не обучен", "Untrained"),
+        1 => tr("Ученик", "Apprentice"),
+        2 => tr("Умелец", "Adept"),
+        _ => tr("Мастер", "Master"),
     }
 }

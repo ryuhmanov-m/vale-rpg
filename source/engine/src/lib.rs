@@ -9,6 +9,7 @@ mod duel;
 mod gear;
 mod hero;
 mod law;
+mod locale;
 mod look;
 mod mastery;
 mod pack;
@@ -29,6 +30,7 @@ use data::On;
 use mod_api::serde_json::Value;
 use mod_api::*;
 use play::ENGINE;
+use saga_protocol::locale::tr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -525,7 +527,8 @@ impl Hooks for Mod {
                 }
             });
             if !confirmed && event.item.return_on_cancel(host) {
-                let _ = player.action_bar(host, play::colored("Нажми Q ещё раз, чтобы выбросить", "#edcb90"));
+                let _ = player
+                    .action_bar(host, play::colored(tr("Нажми Q ещё раз, чтобы выбросить", "Press Q again to drop this item"), "#edcb90"));
                 return Flow::Cancel;
             }
         }
@@ -890,7 +893,10 @@ impl Hooks for Mod {
             });
             if !owned {
                 if event.hand == Hand::Main {
-                    let _ = player.action_bar(host, play::colored("Чужая лошадь — хозяин не позволит", "#edcb90"));
+                    let _ = player.action_bar(
+                        host,
+                        play::colored(tr("Чужая лошадь — хозяин не позволит", "The owner won’t let you ride this horse"), "#edcb90"),
+                    );
                 }
                 return Some(InteractionResult::Fail);
             }
@@ -1355,9 +1361,9 @@ fn toss_block_message(id: &str, is_keepsake: bool, plain: bool) -> Option<&'stat
         return None;
     }
     if windows::is_map_item(id) {
-        Some("Карту нельзя выбросить")
+        Some(tr("Карту нельзя выбросить", "You can’t drop the map"))
     } else if is_keepsake {
-        Some("Важную вещь нельзя выбросить")
+        Some(tr("Важную вещь нельзя выбросить", "You can’t drop a quest item"))
     } else {
         None
     }

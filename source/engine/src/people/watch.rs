@@ -3,12 +3,19 @@ use super::*;
 use crate::law::{Offence, district, inside, visible};
 use crate::rules::DAY;
 use crate::state::FALLEN;
+use saga_protocol::locale::is_ru;
 
 /// Сколько тактов (~25 с) мирный житель помнит случайный удар от конкретного игрока.
 pub const ACCIDENTAL_HIT_WARN_TICKS: u64 = 500;
 
 /// Короткие живые одёргивания при первом случайном ударе по мирному жителю.
-pub const ACCIDENTAL_HIT_LINES: &[&str] = &["Осторожнее!", "Куда руками машешь?!", "Аккуратней, дурень!", "Глаза разуй!"];
+fn accidental_hit_lines() -> &'static [&'static str] {
+    if is_ru() {
+        &["Осторожнее!", "Куда руками машешь?!", "Аккуратней, дурень!", "Глаза разуй!"]
+    } else {
+        &["Careful!", "Watch where you swing that thing!", "Easy, you fool!", "Open your eyes!"]
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NpcWarn {
@@ -180,8 +187,9 @@ impl Engine {
         now: u64,
     ) {
         self.turn_toward_player(host, p, id, e, seated, now);
-        let pick = ((self.roll() * ACCIDENTAL_HIT_LINES.len() as f64) as usize).min(ACCIDENTAL_HIT_LINES.len() - 1);
-        let line = ACCIDENTAL_HIT_LINES[pick];
+        let lines = accidental_hit_lines();
+        let pick = ((self.roll() * lines.len() as f64) as usize).min(lines.len() - 1);
+        let line = lines[pick];
         let _ = p.tell(host, colored(&format!("{}: {line}", n.name), "#edcb90"));
     }
 

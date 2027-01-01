@@ -1,6 +1,7 @@
 //! Замах и удержание живут у колдующего, результат одного срыва — у всех его сгустков.
 use super::*;
 use saga_domain::magic as mdom;
+use saga_protocol::locale::tr;
 
 pub use saga_domain::magic::dash_velocity;
 pub(crate) use saga_domain::magic::{CastGate, resolve_cast_gate};
@@ -415,19 +416,22 @@ impl Engine {
             "fire" => {
                 let charges = fire_blade_charge_count(&lib, s);
                 self.live(me, |l| l.fire_blade_charges = charges);
-                let _ = player.action_bar(host, colored(&format!("Жар клинка ({charges} ударов)"), "#f08030"));
+                let _ = player.action_bar(
+                    host,
+                    colored(&format!("{} ({charges} {})", spell.name, tr("ударов", if charges == 1 { "hit" } else { "hits" })), "#f08030"),
+                );
             }
             "wind" => {
                 self.live(me, |l| l.wind_edge_until = now + 360);
                 self.temper(host, player);
-                let _ = player.action_bar(host, colored("Остриё ветра (18с)", "#98d8f0"));
+                let _ = player.action_bar(host, colored(&format!("{} (18{})", spell.name, tr("с", "s")), "#98d8f0"));
             }
             _ => {}
         }
         if spell.wisp > 0.0 {
             let dur = ticks(spell.wisp);
             self.live(me, |l| l.wisp_until = now + dur);
-            let _ = player.action_bar(host, colored("Светоч зажжён", "#f8e080"));
+            let _ = player.action_bar(host, colored(tr("Светоч зажжён", "Wisp lit"), "#f8e080"));
         }
         if let Some((lvl, dur)) = is_flash_spell(id, &spell.school)
             && let Some(level) = player.level(host)

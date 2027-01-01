@@ -1,0 +1,18 @@
+id = "saga_moves"
+name = "Saga: Movement"
+version = "0.1.0"
+description = "Melee combat and animations for the hero, villagers and wildlife."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+
+# Вложенный вызов защиты из удара saga должен исполняться в той же группе Wasm.
+[dependencies]
+saga = "*"
+
+[wasm]
+sha512 = "f8a86e1416d5a70f25c3f78cc5f7cd476c7518c264e7829ce87089ed42c536adedbad0d215d1d5ab88093a1b238783bca3de623c64b26a0a9f0be84cb11baf21"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

@@ -484,13 +484,9 @@ impl Engine {
 
     /// Убирает чары, которых там быть не должно: забытые, вторые такие же, попавшие в сумку.
     pub fn tidy_panel(&self, host: &mut dyn ServerHost, player: PlayerRef) {
-        let found: Vec<(u32, Option<String>)> = player
-            .inventory_slots(host)
-            .unwrap_or_default()
-            .iter()
-            .filter(|(_, s)| is_spell(host, Some(s)))
-            .map(|(n, s)| (*n, spell_of(host, s)))
-            .collect();
+        let Some(slots) = player.inventory_slots(host) else { return };
+        let found: Vec<(u32, Option<String>)> =
+            slots.iter().filter(|(_, s)| is_spell(host, Some(s))).map(|(n, s)| (*n, spell_of(host, s))).collect();
         if found.is_empty() {
             return;
         }
@@ -500,9 +496,36 @@ impl Engine {
         }
         let mut known = state::load(host, player.uuid()).spells;
         known.retain(|id| lib.spells.contains_key(id));
-        for slot in stray(&found, &known) {
+        let invalid = stray(&found, &known);
+        for &slot in &invalid {
             let _ = player.set_inventory_slot(host, slot, None);
         }
+        let ru = saga_protocol::locale::is_ru();
+        if self.live(player.uuid(), |l| l.panel_russian == Some(ru)) {
+            return;
+        }
+        // Предметы чар сохраняются со старым названием. Меняем только компонент
+        // имени, не пересобирая вещь, её чары и привязку к ячейке.
+        for (slot, mut stack) in slots {
+            if !PANEL.contains(&slot) || invalid.contains(&slot) {
+                continue;
+            }
+            let Some(id) = spell_of(host, &stack) else { continue };
+            let Some(spell) = lib.spells.get(&id) else { continue };
+            if stack.display_name_plain(host).as_deref() == Some(&spell.name) {
+                continue;
+            }
+            let color = lib.schools.get(&spell.school).map_or("#ffffff", |s| &s.color);
+            let mut title = colored(&spell.name, color);
+            title.style.italic = Some(false);
+            let Ok(value) = host.text_to_nbt(&title) else { return };
+            if stack.apply_components(&Compound::from([("minecraft:custom_name".into(), value)])).is_err()
+                || player.set_inventory_slot(host, slot, Some(stack)).is_err()
+            {
+                return;
+            }
+        }
+        self.live(player.uuid(), |l| l.panel_russian = Some(ru));
     }
 
     fn spell_item(&self, host: &dyn ServerHost, id: &str) -> Option<ItemStack> {

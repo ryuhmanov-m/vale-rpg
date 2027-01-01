@@ -10,6 +10,7 @@ use mod_api::*;
 pub use saga_domain::law::Offence;
 use saga_domain::law::{JurisdictionRecord, PursuitStage};
 use saga_ids::{AreaId, Gold, NpcId, WorldClock};
+use saga_protocol::locale::tr;
 use std::collections::BTreeMap;
 
 /// За связку ударов свидетель кричит один раз. После короткой передышки
@@ -258,7 +259,7 @@ impl Engine {
         if let Some((id, _)) = self.live(player.uuid(), |l| l.partner.clone())
             && let Some(n) = self.lib().npcs.get(&id)
         {
-            self.say_line(host, player, n, "forgive", "Долг погашен. Ступай с миром.");
+            self.say_line(host, player, n, "forgive", tr("Долг погашен. Ступай с миром.", "Your debt is paid. Go in peace."));
         }
         if asking {
             self.close(host, player);
@@ -282,7 +283,10 @@ impl Engine {
         for area in self.live(player.uuid(), |l| l.blows.totals(now)) {
             let amount = fine(state, &area, self.clock(host, player));
             if amount > 0. {
-                let _ = player.tell(host, colored(&format!("Теперь вира — {amount} золотых."), "#e08048"));
+                let _ = player.tell(
+                    host,
+                    colored(&format!("{} {amount} {}", tr("Теперь вира —", "Your fine is now"), tr("золотых.", "gold.")), "#e08048"),
+                );
             }
         }
     }
@@ -337,7 +341,13 @@ impl Engine {
         let amount = state::change(host, player.uuid(), |s| charge_with_witnesses(s, area, clock, what, skip_warning, &saw));
         if amount == 0.0 {
             if let Some(n) = lib.npcs.get(victim) {
-                self.say_line(host, player, n, "warn", "Руки убери! В другой раз позову стражу.");
+                self.say_line(
+                    host,
+                    player,
+                    n,
+                    "warn",
+                    tr("Руки убери! В другой раз позову стражу.", "Hands off! Next time I'll call the guards."),
+                );
             }
             return;
         }
@@ -352,9 +362,19 @@ impl Engine {
             return;
         }
         if let Some(n) = witness.and_then(|(id, _, _)| lib.npcs.get(id)).or_else(|| lib.npcs.get(victim)) {
-            self.say_line(host, player, n, "alarm", "Стража! Сюда!");
+            self.say_line(host, player, n, "alarm", tr("Стража! Сюда!", "Guards! Over here!"));
         }
-        let _ = player.tell(host, colored(&format!("Вира — {amount} золотых. Убери оружие и поговори со стражей."), "#e08048"));
+        let _ = player.tell(
+            host,
+            colored(
+                &format!(
+                    "{} {amount} {}",
+                    tr("Вира —", "Fine:"),
+                    tr("золотых. Убери оружие и поговори со стражей.", "gold. Put your weapon away and speak to the guards.")
+                ),
+                "#e08048",
+            ),
+        );
     }
 
     pub fn stolen(&self, host: &mut dyn ServerHost, player: PlayerRef, block: [i32; 3]) {
@@ -419,7 +439,7 @@ impl Engine {
             .npcs
             .values()
             .find(|n| n.guard.as_ref().is_some_and(|g| g.chief && g.area == area))
-            .map_or("старший стражник", |n| n.name.as_str());
+            .map_or(tr("старший стражник", "the senior guard"), |n| n.name.as_str());
         let mut groups = Vec::new();
         for lines in [&npc.lines, &lib.areas[area].lines] {
             for k in [&detail[..], key] {
@@ -434,9 +454,12 @@ impl Engine {
         let text = line
             .as_deref()
             .unwrap_or(if key == "refuse" {
-                "Прости, пока не могу. За виру здесь отвечает {chief}."
+                tr(
+                    "Прости, пока не могу. За виру здесь отвечает {chief}.",
+                    "Sorry, I can't help you yet. Speak to {chief} about your fine.",
+                )
             } else {
-                "Слышал, за тобой вира в {fine} золотых."
+                tr("Слышал, за тобой вира в {fine} золотых.", "I hear you owe a fine of {fine} gold.")
             })
             .replace("{chief}", chief)
             .replace("{fine}", &due.to_string());
@@ -475,19 +498,20 @@ impl Engine {
         let token = self.open(host, player, Window::Fine { area: area.clone(), due, arrest, offered });
         let mut answers = vec![];
         if s.gold >= due {
-            answers.push(json!({"n":0, "text": format!("Заплатить {due} золотых.")}));
+            answers.push(json!({"n":0, "text": format!("{} {due} {}",tr("Заплатить", "Pay"),tr("золотых.", "gold."))}));
         } else if offered {
-            answers.push(json!({"n":2, "text":"Денег нет. Пусть висит долг.", "mark":"end"}));
+            answers
+                .push(json!({"n":2, "text":tr("Денег нет. Пусть висит долг.", "I haven't got the money. I'll pay later."), "mark":"end"}));
         }
         if !s.quests.is_empty() && npc.scenes.iter().any(|(conds, _)| self.holds(host, player, &s, conds)) {
-            answers.push(json!({"n":3,"text":"Я по поручению."}));
+            answers.push(json!({"n":3,"text":tr("Я по поручению.", "I'm here on an errand.")}));
         }
-        answers.push(json!({"n":1, "text":if arrest { "Не заплачу." } else { "Вернусь позже." }, "mark":"end"}));
+        answers.push(json!({"n":1, "text":if arrest { tr("Не заплачу.", "I won't pay.") } else { tr("Вернусь позже.", "I'll come back later.") }, "mark":"end"}));
         self.publish_window(
             host,
             player,
             json!({"id":token, "kind":"talk", "npc":who.id(), "title":npc.name,
-            "text":[format!("За тобой вира — {due} золотых.")], "answers":answers, "locked":arrest}),
+            "text":[format!("{} {due} {}",tr("За тобой вира —", "You owe a fine of"),tr("золотых.", "gold."))], "answers":answers, "locked":arrest}),
         );
         true
     }
@@ -525,10 +549,13 @@ impl Engine {
         self.show_foes(host, p, &s);
         if paid {
             if let Some(n) = self.live(p.uuid(), |l| l.partner.clone()).and_then(|(id, _)| self.lib().npcs.get(&id).cloned()) {
-                self.say_line(host, p, &n, "forgive", "Долг погашен. Ступай с миром.");
+                self.say_line(host, p, &n, "forgive", tr("Долг погашен. Ступай с миром.", "Your debt is paid. Go in peace."));
             }
         } else if n == 0 {
-            let _ = p.tell(host, Text::literal("Сумма изменилась. Поговори со стражей ещё раз."));
+            let _ = p.tell(
+                host,
+                Text::literal(tr("Сумма изменилась. Поговори со стражей ещё раз.", "The amount has changed. Speak to the guards again.")),
+            );
         }
         self.live(p.uuid(), |l| {
             l.remind = self.now() + 2400;
