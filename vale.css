@@ -173,3 +173,6 @@ dialog button[data-step]:hover,.close:hover{background:#394637}
  .version{font-size:12px}
  .notes h3{font-size:30px}
 }
+
+.version{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;row-gap:4px;text-align:center}
+@media(max-width:390px){.version{column-gap:7px}.version i{flex:0 0 3px;height:3px}}
