@@ -6,6 +6,8 @@
 
 ![Мост через реку и башни Высокого Брода](images/bridge.png)
 
+[Видео из игры · 22 секунды без звука](https://raw.githubusercontent.com/ryuhmanov-m/vale-rpg/gh-pages/vale.mp4) · [Обсуждение в сообществе Horizon](https://github.com/horizon-rust/horizon/discussions/32805)
+
 > «А, вот и ноги пожаловали! Мои с утра не держат, а хлеб сам по дворам не ходит».
 
 У пекаря Лоренца три каравая. Один ждут в кузне, второй в корчме, третий у старосты. Можно взять их под мышку и за утро познакомиться с половиной Подлужья. Можно сразу свернуть на тракт.
@@ -69,6 +71,8 @@
 ## English
 
 The Vale is a free single-player RPG in Russian, with a handcrafted starting world, 45 quests and six schools of magic. The main story is still in development. [Download the game](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack), import it into a fresh Horizon instance for Minecraft Java Edition 26.4.1, and select `nightly-2026-12-28-a397cae`. Choose **«Продолжить»** and open **«Долина»**. Keep older instances if you have existing saves.
+
+[Gameplay video · 22 seconds, silent](https://raw.githubusercontent.com/ryuhmanov-m/vale-rpg/gh-pages/vale.mp4) · [Horizon discussion](https://github.com/horizon-rust/horizon/discussions/32805)
 
 [Source and build instructions](BUILDING.md) · [The Vale Licence](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
