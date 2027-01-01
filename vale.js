@@ -1,5 +1,8 @@
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
+  const language = $('[data-language]');
+  // Local copies also work when a browser cannot serve a directory index.
+  if (location.protocol === 'file:') language.href += 'index.html';
   const scenes = JSON.parse($('#scenes').textContent);
   const viewer = $('#gallery');
   const photo = $('.photo');
@@ -15,9 +18,9 @@
       img.src = url;
       img.alt = entry.alt;
     }
-    $('.detail h3').textContent = $('.tools span', viewer).textContent = entry.title;
-    $('.detail p').textContent = entry.caption;
-    document.querySelectorAll('.counter').forEach(node => {
+    $('.notes h3').textContent = $('.tools span', viewer).textContent = entry.title;
+    $('.notes p').textContent = entry.caption;
+    document.querySelectorAll('.number').forEach(node => {
       node.textContent = String(active + 1).padStart(2,'0') + ' / ' + String(scenes.length).padStart(2,'0');
     });
     thumbs.forEach((thumb, i) => thumb.setAttribute('aria-pressed', String(i === active)));
@@ -36,7 +39,29 @@
   }
   $('#world').addEventListener('keydown', arrowKeys);
   viewer.addEventListener('keydown', arrowKeys);
+  // Leave vertical scrolling and pinch-to-zoom to the browser.
+  for (const target of [photo, $('img', viewer)]) {
+    let start = null;
+    target.addEventListener('pointerdown', event => {
+      start = event.isPrimary && event.pointerType === 'touch' ? event : null;
+    });
+    target.addEventListener('pointercancel', () => { start = null; });
+    target.addEventListener('pointerup', event => {
+      if (!start || start.pointerId !== event.pointerId) return;
+      const dx = event.clientX - start.clientX;
+      const dy = event.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) < Math.max(46, Math.abs(dy) * 2)) return;
+      show(active + (dx < 0 ? 1 : -1));
+      if (target === photo) skipClickUntil = performance.now() + 360;
+    });
+  }
+  let skipClickUntil = 0;
   photo.addEventListener('click', event => {
+    if (event.detail && performance.now() < skipClickUntil) {
+      event.preventDefault();
+      return;
+    }
     if (!viewer.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     show(active);
@@ -52,8 +77,9 @@
   }
   if (movie) {
     const video = $('video', movie);
-    $('.clip').addEventListener('click', () => {
-      if (!movie.showModal) { location.assign(video.src); return; }
+    $('.clip').addEventListener('click', event => {
+      if (!movie.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
       movie.showModal();
       video.play().catch(() => {});
     });
