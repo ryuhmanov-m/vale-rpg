@@ -1,79 +1,60 @@
-# Долина · The Vale
+# The Vale
 
-**[Скачать «Долину» для Horizon · 41,8 МиБ](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack)** · [Что нового](https://github.com/ryuhmanov-m/vale-rpg/releases/tag/v0.2.0-beta) · [Сообщить об ошибке](https://github.com/ryuhmanov-m/vale-rpg/issues)
+**EN** · [RU](README.ru.md) · [Game website](https://ryuhmanov-m.github.io/vale-rpg/en/)
 
-Одиночная ролевая игра на русском языке. Бесплатная бета **0.2.0** от [ryuhmanov-m](https://github.com/ryuhmanov-m) для Horizon и Minecraft Java Edition 26.4.1.
+**[Download the free beta for Horizon · 41.8 MiB](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack)** · [Release notes](https://github.com/ryuhmanov-m/vale-rpg/releases/tag/v0.2.0-beta) · [Report an issue](https://github.com/ryuhmanov-m/vale-rpg/issues)
 
-![Мост через реку и башни Высокого Брода](images/bridge.png)
+A single-player RPG by [ryuhmanov-m](https://github.com/ryuhmanov-m). **Beta 0.2.0 is in Russian.** The main story is still in development.
 
-[Видео из игры · 22 секунды без звука](https://raw.githubusercontent.com/ryuhmanov-m/vale-rpg/gh-pages/vale.mp4) · [Обсуждение в сообществе Horizon](https://github.com/horizon-rust/horizon/discussions/32805)
+![The road to High Ford](images/bridge.png)
 
-> «А, вот и ноги пожаловали! Мои с утра не держат, а хлеб сам по дворам не ходит».
+[Watch 22 seconds of gameplay, without sound](https://raw.githubusercontent.com/ryuhmanov-m/vale-rpg/gh-pages/en/vale.mp4) · [Horizon community discussion](https://github.com/horizon-rust/horizon/discussions/32805)
 
-У пекаря Лоренца три каравая. Один ждут в кузне, второй в корчме, третий у старосты. Можно взять их под мышку и за утро познакомиться с половиной Подлужья. Можно сразу свернуть на тракт.
+Lorenz the baker has three loaves to deliver and two sore feet. The smith, the innkeeper and the village elder are waiting for their bread. You could meet half of Podluzhye before lunch. Or take the road across the river.
 
-За рекой видны башни Высокого Брода. У ворот спросят, кто тебя послал. Кому-то хватит слова Дирка, а кто-то приглядится к дыркам на твоей рубахе. А после смены одного из стражников можно вызвать на кулачный бой.
+At the gates of High Ford, the guards want to know who sent you. Dirk’s word might be enough for one of them. Another might take a closer look at the holes in your shirt. Catch Harro after his shift and you can challenge him to a fistfight.
 
-В долине 45 поручений, шесть школ магии, учителя оружия и ремёсел. О делах узнаёшь из разговоров. Дорогу подскажут местные жители, указатели и записи героя. Основная история ещё в работе.
+The valley has 45 quests, six schools of magic and people who can teach you a trade or how to handle a weapon. Listen to the villagers, read the signposts and check your journal to find your way.
 
-## Первый запуск
+## First launch
 
-1. Нужны своя копия Minecraft Java Edition 26.4.1 и [лаунчер Horizon](https://playhorizon.dev/).
-2. Перетащи [vale.mrpack](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) в лаунчер. При импорте создай отдельный экземпляр.
-3. В настройках экземпляра выбери Horizon **`nightly-2026-12-28-a397cae`**.
-4. Нажми «Играть», затем «Продолжить» и открой мир «Долина». Карта уже внутри.
+1. Sign in to the [Horizon Launcher](https://playhorizon.dev/) with a Microsoft account that owns Minecraft: Java Edition. The game uses version 26.4.1.
+2. Drop [vale.mrpack](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) into the launcher and import it as a **new instance**.
+3. In the instance settings, select **`nightly-2026-12-28-a397cae`**.
+4. Launch the game. In the Russian menu of this build, choose the first option (Continue), then open the included world.
 
-**Если играешь в прошлую версию, сохрани её экземпляр.** «Новая игра» и «Начать заново» сбрасывают героя, вещи, золото и дела в выбранном мире.
+**Keep your old instance when updating.** New Game and Start Over reset your character, items, gold and quests in the selected world.
 
-Проверено на macOS. В [отзывах](https://github.com/ryuhmanov-m/vale-rpg/issues) пригодятся название системы, место в игре и то, что произошло перед ошибкой.
+Tested on macOS. If you [report a problem](https://github.com/ryuhmanov-m/vale-rpg/issues), please include your operating system, where you were in the game and what happened just before the problem.
 
-## В Подлужье и за его околицей
+## Across the valley
 
-| У колодца с утра | Три каравая Лоренца |
+| At the edge of the woods | Market day in High Ford |
 |---|---|
-| ![Деревня и колодец](images/village.png) | ![Разговор с Лоренцем](images/lorenz.png) |
-| **Олень на опушке** | **Городской рынок** |
-| ![Олень пасётся у леса](images/deer.png) | ![Рыночная площадь Высокого Брода](images/market.png) |
+| ![Deer by a birch tree](images/deer.png) | ![The town market](images/market.png) |
 
-<details>
-<summary>Кузница, вечер в деревне и ночной караул</summary>
+![The night watch](images/gate.png)
 
-![У Торма в кузнице](images/forge.png)
-![Подлужье к вечеру](images/evening.png)
-![Ночные ворота Высокого Брода](images/gate.png)
+## Controls
 
-</details>
-
-## Управление
-
-| Клавиша | Действие |
+| Control | Action |
 |---|---|
-| E | Сумка, навыки, чары и дневник |
-| 1–9 | Положить вещь или чары на нижнюю панель |
-| / | Поиск в сумке |
-| Правая кнопка мыши | Заговорить, открыть дверь, собрать траву |
-| Левая кнопка мыши | Лёгкий удар мечом. Удерживай для серии |
-| Правая кнопка в бою | С мечом без щита — сильный удар. Со щитом — защита |
-| F | Защита. Для парирования нажми перед ударом |
-| R | Быстрые чары, назначаемые во вкладке «Чары» |
-| V, левый Alt, + и − | Сменить плечо, приблизить вид, изменить расстояние до героя |
+| E | Open your inventory, skills, spells and journal |
+| 1–9 | Assign an item or spell to a hotbar slot |
+| / | Search the inventory |
+| Right mouse button | Talk, open a door or chest, gather herbs |
+| Left mouse button | Strike with your sword. Hold for a series of attacks |
+| Right mouse button in combat | Make a heavy sword attack, or block if carrying a shield |
+| F | Guard. Press just before a blow lands to parry |
+| R | Cast the spell assigned in the Spells tab |
+| V, left Alt, + and − | Switch shoulders, zoom in and adjust camera distance |
 
-По умолчанию включён средний профиль «Поздняя осень». Если игре не хватает плавности, попробуй лёгкий профиль. В «Настройках Долины» отдельно регулируется громкость музыки, окружения, людей и зверей.
+The default graphics preset is Late Autumn, Medium. Try the Light preset if the frame rate drops. Game Settings has separate volume controls for music, ambience, people and wildlife.
 
-## Код и авторские права
+## Source and permissions
 
-Код этой версии [можно изучать](source), собирать и менять у себя для личного некоммерческого использования. Можно снимать прохождения, делать обзоры и [предлагать исправления](https://github.com/ryuhmanov-m/vale-rpg/issues). Для продажи, публикации своей версии или использования авторских материалов в другом проекте нужно разрешение автора. Подробности и исключения указаны в [лицензии «Долины»](LICENSE).
+You can [study the code](source), build the game and change it for personal, non-commercial use. You can also share gameplay videos and reviews or propose fixes. Selling the game, distributing a modified edition or reusing original material in another project requires permission, subject to [the licence and its exceptions](LICENSE).
 
-В игре используется библиотека Horizon mod API. Библиотека и её использование регулируются GNU LGPL версии 3 или новее. [Пересборка и замена библиотеки](BUILDING.md) · [Лицензии сторонних компонентов](THIRD_PARTY.md).
-
-**Неофициальный проект для Minecraft. Mojang и Microsoft не участвовали в его создании и не одобряли его.**
-
-## English
-
-The Vale is a free single-player RPG in Russian, with a handcrafted starting world, 45 quests and six schools of magic. The main story is still in development. [Download the game](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack), import it into a fresh Horizon instance for Minecraft Java Edition 26.4.1, and select `nightly-2026-12-28-a397cae`. Choose **«Продолжить»** and open **«Долина»**. Keep older instances if you have existing saves.
-
-[Gameplay video · 22 seconds, silent](https://raw.githubusercontent.com/ryuhmanov-m/vale-rpg/gh-pages/vale.mp4) · [Horizon discussion](https://github.com/horizon-rust/horizon/discussions/32805)
-
-[Source and build instructions](BUILDING.md) · [The Vale Licence](LICENSE) · [Third-party notices](THIRD_PARTY.md)
+The Horizon mod API and its use are covered by the GNU LGPL v3 or later. [Build and relink](BUILDING.md) · [Third-party notices](THIRD_PARTY.md)
 
 **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**

@@ -1,38 +1,40 @@
 # The Vale · v0.2.0-beta · Build 1e02fa-9c1bcbb2
 
-Чтобы поиграть, достаточно [готового архива](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) и [инструкции по установке](README.md#первый-запуск). Здесь описана проверка кода и сборка собственной копии.
+**EN** · [RU](BUILDING.ru.md)
 
-## Что входит в выпуск
+To play, [download the game](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) and follow the [installation guide](README.md#first-launch). The rest of this page is for building a local copy or replacing the Horizon mod API.
 
-- [Игровой архив](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) содержит готовую карту, настройки, шейдеры и девять модулей. Сохрани его как `vale.mrpack` рядом с `rebuild.py`.
-- [Исходники этой версии](https://github.com/ryuhmanov-m/vale-rpg/archive/refs/tags/v0.2.0-beta.zip) содержат все шесть исполняемых модулей и четыре общие библиотеки. При клонировании выбери метку `v0.2.0-beta`.
-- [Исходники API Horizon](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/api-source.tar.xz) нужны для изменения самой библиотеки. Это точная копия [архива Horizon](https://github.com/horizon-rust/horizon/releases/download/sdk-a397caeaceaf33013856fcc42e439022effa5edb/api-source.tar.xz) со сгенерированным кодом.
+## Release contents
 
-| Часть | Назначение |
+- The [player archive](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/vale.mrpack) contains the starting world, settings, shaders and nine modules. Save it as `vale.mrpack` next to `rebuild.py`.
+- The [source at the release tag](https://github.com/ryuhmanov-m/vale-rpg/archive/refs/tags/v0.2.0-beta.zip) includes the six executable modules and four shared crates. When using Git, select `v0.2.0-beta`.
+- The [Horizon API source](https://github.com/ryuhmanov-m/vale-rpg/releases/download/v0.2.0-beta/api-source.tar.xz) is the matching [upstream archive](https://github.com/horizon-rust/horizon/releases/download/sdk-a397caeaceaf33013856fcc42e439022effa5edb/api-source.tar.xz). It includes the generated code.
+
+| Directory | Contents |
 |---|---|
-| [engine](source/engine) | Герой, жители, задания, законы и поведение животных |
-| [ui](source/ui) | Интерфейс, торговля и дневник |
-| [camera](source/camera) | Камера и ракурсы в диалогах |
-| [moves](source/moves) | Бой, анимации и параметры движения |
-| [drops](source/drops) | Вещи на земле |
-| [mood/loader](source/mood/loader) | Загрузка оформления и шейдеров |
-| [crates](source/crates) | Модель игры, чтение данных, идентификаторы и протокол |
+| [engine](source/engine) | Characters, quests, law and wildlife |
+| [ui](source/ui) | Interface, trading and journal |
+| [camera](source/camera) | Camera and dialogue framing |
+| [moves](source/moves) | Combat, animation and movement |
+| [drops](source/drops) | Dropped items |
+| [mood/loader](source/mood/loader) | Resource packs and shaders |
+| [crates](source/crates) | Shared data and game rules |
 
-Карта и три модуля данных (`vale`, `common`, `saga_autumn`) берутся из оригинального игрового архива. Если хочешь изучить диалоги, открой `vale.mrpack` как ZIP. Внутри лежит `overrides/horizon-mods/vale.hmod`, тоже ZIP. Диалоги находятся в `data/vale/saga/scene`. В них есть спойлеры.
+The pack is a ZIP file. The story module is in `overrides/horizon-mods/vale.hmod`, another ZIP. Dialogue in `data/vale/saga/scene` contains spoilers.
 
-## Проверка без компиляции
+## Check the release
 
-Из корня распакованного выпуска запусти команду с Python 3.11 или новее. На Windows вместо `python3` можно использовать `py -3`.
+Run this from the extracted source directory with Python 3.11 or newer. On Windows you can use `py -3` instead of `python3`.
 
 ```sh
 python3 rebuild.py vale.mrpack --check
 ```
 
-Проверка не обращается к сети. Она сверяет архив, модули, исходники, контрольные суммы исполняемых файлов, встроенные движения и тексты лицензий с [описью](release.json). Запусти её до внесения правок. Файлы проекта, указанные в описи, должны сохранить исходные байты, включая переводы строк.
+The check runs offline. Before making changes, it verifies the archive, source files, executable hashes, embedded animations and licence notices against [release.json](release.json). Preserve the original line endings.
 
-## Личная сборка
+## Build a local copy
 
-Нужны Python 3.11+, Git, [rustup](https://rustup.rs/) и инструменты сборки Rust для своей системы. Команды проверялись на macOS с Python 3.15. Используй версию инструментов Horizon из этого выпуска. Если она уже установлена, повторная установка не требуется.
+Use Python 3.11+, Git, [rustup](https://rustup.rs/) and the build tools required by Rust on your platform. These commands were tested on macOS with Python 3.15. If you already have the matching toolchain and mod builder, skip their installation.
 
 ```sh
 rustup toolchain install 1.99.1 --component rust-src --target wasm32-unknown-unknown
@@ -40,15 +42,13 @@ cargo +1.99.1 install --locked --git https://github.com/horizon-rust/horizon --r
 python3 rebuild.py vale.mrpack --output vale-local.mrpack
 ```
 
-Сборщик работает с временной копией исходников. Для метаданных SDK и зависимостей может потребоваться сеть. По умолчанию модули собираются последовательно. Параметр `--jobs 2` разрешает две одновременные сборки. Выбери новое имя выходного файла. Существующая игра и сохранения не меняются.
+The builder works in a temporary directory. It may need network access for SDK metadata and dependencies. Use a fresh output name. The default is one build at a time. Pass `--jobs 2` to run two builds concurrently.
 
-## Замена библиотеки Horizon
+## Replace the Horizon mod API
 
-Библиотека Horizon mod API и её использование подпадают под [GNU LGPL 3.0 или более позднюю версию](LICENSES/LGPL-3.0.txt). Её можно изменить и собрать игру с этой изменённой копией.
+The API and its use are covered by the [GNU LGPL v3 or later](LICENSES/LGPL-3.0.txt). You can modify the library, relink the game and run the resulting work.
 
-1. Скачай `api-source.tar.xz` из того же выпуска. Сверь SHA-256 с таблицей ниже.
-2. Распакуй архив в отдельную папку `local-api`. В ней должны оказаться `Cargo.toml`, `Cargo.lock` и папка `crates`.
-3. Внеси изменения в исходники библиотеки. Передай сборщику путь к распакованной папке.
+Download `api-source.tar.xz` from this release and check its hash below. Extract it into `local-api`, which should then contain `Cargo.toml`, `Cargo.lock` and `crates`. Edit the library before the last command.
 
 ```sh
 mkdir local-api
@@ -57,9 +57,9 @@ tar -xJf api-source.tar.xz -C local-api
 python3 rebuild.py vale.mrpack --api local-api --output vale-modified.mrpack
 ```
 
-В этом режиме все шесть модулей собираются с указанной копией библиотеки. Для метаданных и закреплённых зависимостей Horizon по-прежнему использует официальный SDK. Для запуска нужна совместимость с интерфейсом игры. Импортируй полученный файл отдельным экземпляром, выбери `nightly-2026-12-28-a397cae` для Minecraft Java Edition 26.4.1 и открой «Продолжить» → «Долина».
+All six modules use the supplied library. Horizon still needs its own SDK metadata and dependency pins. Import the resulting pack as a separate instance and select `nightly-2026-12-28-a397cae`. The library must remain compatible with the game.
 
-При чистой компиляции исполняемые файлы могут отличаться побайтно. У локальной версии собственное имя. Для проверки официального выпуска используй исходный архив и его SHA-256.
+A fresh build can differ byte-for-byte from the published binaries. For the official release, use the original archive and the corresponding SHA-256 digest.
 
 ## Reference files
 
@@ -67,11 +67,3 @@ python3 rebuild.py vale.mrpack --api local-api --output vale-modified.mrpack
 |---|---|
 | `vale.mrpack` | `ce66826856515ff8b4289d29b64198b01b112ebfeb501255ffba950fda5708d1` |
 | `api-source.tar.xz` | `66d2429e1c0f868313935ea331c8106044316211a614193b220df1c4171b2832` |
-
-## Rebuilding and relinking in English
-
-Use the source at the **v0.2.0-beta** tag and download `vale.mrpack` from the same release. Keep the original pack as input. It supplies the starting world, data-only modules and settings. From the source root, run `python3 rebuild.py vale.mrpack --check` before modifying the inputs.
-
-Install the toolchain and pinned mod builder with the commands above. Use `python3 rebuild.py vale.mrpack --output vale-local.mrpack` to compile the six WebAssembly modules. To replace the LGPL library, extract `api-source.tar.xz` into `local-api`, edit its source and run `python3 rebuild.py vale.mrpack --api local-api --output vale-modified.mrpack`. The directory supplied to `--api` must contain `crates/horizon-mod-api`. Builds may need network access to the official SDK metadata and Rust dependencies. Use a fresh output filename.
-
-Import the resulting file into a new Horizon instance, select `nightly-2026-12-28-a397cae` and open the included world. Freshly built modules can differ from the official binaries. See [The Vale Licence](LICENSE) and [third-party notices](THIRD_PARTY.md).
